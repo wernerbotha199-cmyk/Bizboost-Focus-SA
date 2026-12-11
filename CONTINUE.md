@@ -65,3 +65,12 @@ The homepage has been reduced to the approved reference composition: brand heade
 
 ## Latest update — v2.6.1
 Footer contrast has been corrected. Footer surfaces are light translucent glass, all contact and social text is dark, and platform icon badges use their respective brand colours. Existing links and other site styling remain unchanged.
+
+
+## Latest update — v2.7.0 (AI Marketing Engine)
+- Built on v2.6.1 "Latest Preferred". Nothing on the public site, styling or existing admin tabs was changed. Only additions.
+- Admin tabs added: `ai team`, `campaigns`, `calendar` (`client/src/marketing.jsx`, styles appended at the end of `styles.css`).
+- API: `server/marketing.js` (routes under `/api/admin/ai/*`, `/api/admin/marketing`, `/api/admin/campaigns`, `/api/admin/content`, all admin-only) and `server/ai.js` (Claude agents, streaming, Autopilot JSON plan).
+- DB: tables `campaigns`, `content_items` created with `CREATE TABLE IF NOT EXISTS`.
+- Env: `ANTHROPIC_API_KEY` (required for AI), `CLAUDE_MODEL` (optional). Never commit `.env`.
+- `server/index.js` JSON body limit raised to 1mb for chat history.

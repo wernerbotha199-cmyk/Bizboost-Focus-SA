@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
 import { db } from './db.js';
+import marketingRoutes from './marketing.js';
 const router=Router();
 const secret=()=>process.env.JWT_SECRET||'local-development-secret-change-this-before-deployment-32chars';
 const cookieOpts={httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:7*24*60*60*1000,path:'/'};
@@ -38,4 +39,5 @@ router.patch('/admin/reviews/:id',auth,admin,(req,res)=>{const s=z.enum(['pendin
 router.patch('/admin/partners/:id',auth,admin,(req,res)=>{const s=z.enum(['new','contacted','approved','declined']).parse(req.body.status);db.prepare('UPDATE partners SET status=? WHERE id=?').run(s,req.params.id);res.json({message:'Partner application updated.'});});
 router.patch('/admin/messages/:id',auth,admin,(req,res)=>{const s=z.enum(['new','read','closed']).parse(req.body.status);db.prepare('UPDATE messages SET status=? WHERE id=?').run(s,req.params.id);res.json({message:'Message updated.'});});
 router.get('/admin/partners.csv',auth,admin,(req,res)=>{const rows=db.prepare('SELECT * FROM partners ORDER BY created_at DESC').all();const cols=['id','name','email','phone','province','city','experience','motivation','status','created_at'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replaceAll('"','""')+'"').join(','))].join('\r\n');res.setHeader('content-type','text/csv; charset=utf-8');res.setHeader('content-disposition','attachment; filename="bizboost-growth-partners.csv"');res.send(csv);});
+router.use(marketingRoutes(auth,admin,wrap));
 export default router;

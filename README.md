@@ -218,3 +218,12 @@ Public pages, design, assets, Cammy, hero video and all existing functions are u
 New files: `server/ai.js`, `server/marketing.js`, `client/src/marketing.jsx`. New SQLite tables `campaigns` and `content_items` are created automatically on start; no existing data is touched.
 
 Setup: add `ANTHROPIC_API_KEY=` to the server `.env` and restart (`CLAUDE_MODEL` is optional, default `claude-opus-5-5`). Then run `npm install` (adds `@anthropic-ai/sdk`).
+
+
+## v2.7.1 — CSRF protection
+
+Production work item 4 (CSRF protection). No visual or behaviour change for visitors, owners or admins.
+
+- `server/csrf.js` (double-submit cookie): every API response sets a random `bb_csrf` cookie. Every POST, PUT, PATCH and DELETE to `/api` must send the same value in the `X-CSRF-Token` header, otherwise it is refused with 403.
+- `client/src/api.js` adds the header automatically, so every existing form and admin action works as before. The AI chat stream in `client/src/marketing.jsx` uses the same helper.
+- Requests that sign in with an `Authorization: Bearer` header and no session cookie are not affected.

@@ -1,7 +1,7 @@
 // BizBoost SA Marketing Engine: AI Marketing Team, Campaigns (with AI Autopilot) and Content Calendar.
 // Rendered as extra tabs inside the existing Admin cockpit. Uses the site's existing classes.
 import React,{useEffect,useRef,useState} from 'react';
-import {api} from './api';
+import {api,csrfHeader} from './api';
 
 const CHANNELS=['WhatsApp','WhatsApp Status','Facebook','Facebook Group','Instagram','TikTok','Google Business','LinkedIn','Email','Blog'];
 const CONTENT_STATUS=['idea','drafted','approved','scheduled','published'];
@@ -11,7 +11,7 @@ const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-
 const asList=v=>Array.isArray(v)?v:(()=>{try{return JSON.parse(v||'[]')}catch{return []}})();
 
 async function streamText(path,body,onText){
-  const res=await fetch(`/api${path}`,{method:'POST',credentials:'include',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const res=await fetch(`/api${path}`,{method:'POST',credentials:'include',headers:{'content-type':'application/json',...(await csrfHeader('POST'))},body:JSON.stringify(body)});
   if(!res.ok){let e='';try{e=(await res.json()).error}catch{};throw new Error(e||`Request failed (${res.status})`)}
   const reader=res.body.getReader(),dec=new TextDecoder();let acc='';
   for(;;){const {done,value}=await reader.read();if(done)break;acc+=dec.decode(value,{stream:true});onText(acc)}

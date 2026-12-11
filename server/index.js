@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import router from './routes.js';
+import { csrf } from './csrf.js';
 const app=express();
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 app.disable('x-powered-by');
@@ -14,7 +15,7 @@ app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'},contentSecurit
 app.use(cors({origin:process.env.APP_ORIGIN||'http://localhost:5173',credentials:true}));
 app.use(express.json({limit:'1mb'}));app.use(cookieParser());
 app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}));
-app.use('/api',rateLimit({windowMs:60*1000,limit:300,standardHeaders:true,legacyHeaders:false}),router);
+app.use('/api',rateLimit({windowMs:60*1000,limit:300,standardHeaders:true,legacyHeaders:false}),csrf,router);
 if(process.env.NODE_ENV==='production'){
  const dist=path.join(root,'dist');app.use(express.static(dist));app.get('*',(req,res)=>res.sendFile(path.join(dist,'index.html')));
 }

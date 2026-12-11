@@ -74,3 +74,9 @@ Footer contrast has been corrected. Footer surfaces are light translucent glass,
 - DB: tables `campaigns`, `content_items` created with `CREATE TABLE IF NOT EXISTS`.
 - Env: `ANTHROPIC_API_KEY` (required for AI), `CLAUDE_MODEL` (optional). Never commit `.env`.
 - `server/index.js` JSON body limit raised to 1mb for chat history.
+
+
+## Latest update — v2.7.1 (CSRF protection)
+- README production item 4 done: double-submit CSRF token (`server/csrf.js`, mounted in `server/index.js` before the router). Client sends `X-CSRF-Token` from the `bb_csrf` cookie via `api()` / `csrfHeader()` in `client/src/api.js`.
+- Any new client call that changes data must go through `api()` or add `csrfHeader()`.
+- No styling, routes or existing behaviour changed.

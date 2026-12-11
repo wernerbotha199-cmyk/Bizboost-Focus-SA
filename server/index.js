@@ -12,7 +12,7 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 app.disable('x-powered-by');
 app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'},contentSecurityPolicy:false}));
 app.use(cors({origin:process.env.APP_ORIGIN||'http://localhost:5173',credentials:true}));
-app.use(express.json({limit:'100kb'}));app.use(cookieParser());
+app.use(express.json({limit:'1mb'}));app.use(cookieParser());
 app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:true,legacyHeaders:false}));
 app.use('/api',rateLimit({windowMs:60*1000,limit:300,standardHeaders:true,legacyHeaders:false}),router);
 if(process.env.NODE_ENV==='production'){

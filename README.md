@@ -205,3 +205,16 @@ The existing BizBoost SA contact details, routes, account flows, directory, comm
 - BizBoost Focus social links now include recognisable coloured icon badges for Facebook, Instagram, WhatsApp, Substack and LinkedIn.
 - Pending Threads and WhatsApp Community links remain clearly marked as awaiting confirmed URLs.
 - Social link labels and contact details remain dark for legibility.
+
+
+## v2.7.0 — AI Marketing Engine (Admin only)
+
+Public pages, design, assets, Cammy, hero video and all existing functions are unchanged. Three new tabs were added to the Admin cockpit:
+
+- **ai team**: six AI agents (Strategist, Copywriter, Social & WhatsApp, SEO, Email/CRM, Analyst). The Strategist and Analyst see live platform counts.
+- **campaigns**: create and manage campaigns. **Campaign Autopilot** turns a short brief into a strategy, KPIs and two weeks of posts.
+- **calendar**: monthly content calendar with ✨ AI write on each post.
+
+New files: `server/ai.js`, `server/marketing.js`, `client/src/marketing.jsx`. New SQLite tables `campaigns` and `content_items` are created automatically on start; no existing data is touched.
+
+Setup: add `ANTHROPIC_API_KEY=` to the server `.env` and restart (`CLAUDE_MODEL` is optional, default `claude-opus-5-5`). Then run `npm install` (adds `@anthropic-ai/sdk`).

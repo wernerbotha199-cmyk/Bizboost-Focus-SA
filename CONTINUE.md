@@ -88,3 +88,10 @@ Footer contrast has been corrected. Footer surfaces are light translucent glass,
 - New: `/api/ready` (DB check), JSON request logs with request id (`server/logger.js`), audit trail table `audit_log` for admin actions and sign-in outcomes (`server/audit.js`, 400-day retention), per-account sign-in lockout (5 failures = 15 min, `server/loginThrottle.js`), `Permissions-Policy` header, `TRUST_PROXY`, `DATA_DIR`, `SEED_DEMO_DATA=false` option.
 - `npm test` runs `tests/api.test.mjs` (auth, CSRF, owner isolation, admin-only, filtering, approval, moderation, CSV, marketing CRUD, audit, lockout). `npm run backup` makes an integrity-checked SQLite backup.
 - Known open items for launch: email verification / password reset provider, admin MFA, admin role-management UI, CSP enforcement, POPIA/PAIA legal review, hosting choice.
+
+
+## Latest update — v2.7.3 (deployment package, no app code change)
+- Hosting decision 2026-12-12: bizboost-sa.online is on IONOS Deploy Now / web hosting (static and PHP only), so the Express + SQLite app runs on Render with a persistent disk; IONOS keeps the domain/DNS. See `DEPLOYMENT.md`, `render.yaml`, `Dockerfile`. Alternative: VPS with `docker-compose.yml` + Caddy.
+- CI (`.github/workflows/ci.yml`): check, tests, build, npm audit (critical), Docker build. Dependabot weekly.
+- Do not upgrade `zod` to 4 without re-testing every `.partial()` PATCH route: zod 4 applies defaults inside `.partial()` and would overwrite existing fields. The zod 3 advisory is accepted (1 MB body cap).
+- The Docker image was not built in the authoring environment (no Docker daemon); the same install/start steps were run by hand. CI builds it on the first PR.

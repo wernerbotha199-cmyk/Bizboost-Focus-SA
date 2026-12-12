@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    # Major upgrades (react 19, vite 8, zod 4 ...) are manual, planned jobs: several broke the install or change behaviour.
+    # Patch and minor updates still arrive as PRs; CI must be green before merging any of them.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }

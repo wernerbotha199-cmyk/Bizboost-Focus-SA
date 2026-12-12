@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import { fileURLToPath } from 'node:url';
+import { adminSeedProblem } from './config.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(here, 'data');
+const dataDir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(here, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 export const db = new Database(path.join(dataDir, 'bizboost.sqlite'));
 db.pragma('journal_mode = WAL');
@@ -51,7 +52,8 @@ CREATE INDEX IF NOT EXISTS idx_businesses_status ON businesses(status);
 CREATE INDEX IF NOT EXISTS idx_reviews_community ON reviews(community_id,status);
 `);
 const count = db.prepare('SELECT COUNT(*) AS n FROM communities').get().n;
-if (!count) {
+const seedDemo = process.env.SEED_DEMO_DATA !== 'false';
+if (!count && seedDemo) {
  const seed = [
   ['Gauteng Business Owners Network','gauteng','Johannesburg','professional-business-services','WhatsApp',8400,1,'Referrals, supplier leads and daily conversations with owners across Gauteng.'],
   ['Cape Town Entrepreneurs Circle','western-cape','Cape Town','creative-media-digital','WhatsApp,Facebook',5100,1,'Founders, freelancers and small teams sharing clients, collaborations and honest advice.'],
@@ -85,7 +87,7 @@ if (!count) {
  const tx = db.transaction(rows => rows.forEach((r,i)=>ins.run(`${r[0].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}`,r[0],r[1],r[2],r[3],JSON.stringify(r[4].split(',')),r[5],r[6],r[7])));
  tx(seed);
 }
-if (db.prepare('SELECT COUNT(*) AS n FROM businesses').get().n === 0) {
+if (seedDemo && db.prepare('SELECT COUNT(*) AS n FROM businesses').get().n === 0) {
  const items = [
   ['Demo: West Coast Digital Studio','creative-media-digital','western-cape','Langebaan','Digital marketing, websites and small-business technology support.'],
   ['Demo: Cape Artisan Builders','home-property-construction','western-cape','Cape Town','Residential renovations, maintenance and building services.'],
@@ -101,6 +103,7 @@ if (db.prepare('SELECT COUNT(*) AS n FROM businesses').get().n === 0) {
 }
 const adminEmail=(process.env.ADMIN_EMAIL||'admin@bizboostsa.local').toLowerCase();
 if (!db.prepare('SELECT id FROM users WHERE email=?').get(adminEmail)) {
+ const problem=adminSeedProblem(); if(problem)throw new Error(problem);
  const pass=process.env.ADMIN_PASSWORD||'ChangeThisAdminPassword!2026';
  db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)').run('BizBoost Administrator',adminEmail,bcrypt.hashSync(pass,12),'admin');
 }

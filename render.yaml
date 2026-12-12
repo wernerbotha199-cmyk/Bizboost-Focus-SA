@@ -1,0 +1,23 @@
+# Render Blueprint: the whole app (site + API) as one Docker web service with a persistent disk for SQLite.
+# Same origin for site and /api, so no frontend change is needed. Point bizboost-sa.online DNS at it (see DEPLOYMENT.md).
+services:
+  - type: web
+    name: bizboost-sa
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance
+    healthCheckPath: /api/ready
+    autoDeploy: false        # you deploy on purpose, from the Render dashboard
+    disk:
+      name: bizboost-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DATA_DIR, value: /data }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: APP_ORIGIN, value: "https://bizboost-sa.online" }
+      - { key: SEED_DEMO_DATA, value: "true" }   # set false once real listings replace the demo data
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
+      - { key: ANTHROPIC_API_KEY, sync: false }

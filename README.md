@@ -227,3 +227,20 @@ Production work item 4 (CSRF protection). No visual or behaviour change for visi
 - `server/csrf.js` (double-submit cookie): every API response sets a random `bb_csrf` cookie. Every POST, PUT, PATCH and DELETE to `/api` must send the same value in the `X-CSRF-Token` header, otherwise it is refused with 403.
 - `client/src/api.js` adds the header automatically, so every existing form and admin action works as before. The AI chat stream in `client/src/marketing.jsx` uses the same helper.
 - Requests that sign in with an `Authorization: Bearer` header and no session cookie are not affected.
+
+
+## v2.7.2 — Production hardening
+
+No visual or behaviour change for visitors, owners or admins. Operations additions:
+
+| Area | What |
+|---|---|
+| Start-up safety | In `NODE_ENV=production` the server refuses to start with a weak or example `JWT_SECRET`, a localhost `APP_ORIGIN`, or (when creating the first admin) a weak or example `ADMIN_PASSWORD`. |
+| Health | `GET /api/health` (process) and `GET /api/ready` (database) for load balancers and uptime monitors. |
+| Logs | One JSON line per request (id, method, path, status, ms, user id). No query strings, bodies, cookies or IPs. Send the request id to support to trace an error. |
+| Audit trail | Table `audit_log`: every state-changing admin call and every sign-in, sign-up, sign-out and failed sign-in (who, what, when, status; never bodies or passwords). Pruned after `AUDIT_RETENTION_DAYS`. |
+| Brute force | Per-IP limit plus per-account lock: 5 failed sign-ins lock that email for 15 minutes. |
+| Data | `DATA_DIR` for the SQLite folder, `SEED_DEMO_DATA=false` to start without demo records, `npm run backup` for integrity-checked backups (`BACKUP_DIR`, `BACKUP_KEEP`). Restore: stop the app, copy a backup over `bizboost.sqlite`, delete the `-wal` and `-shm` files, start the app. |
+| Proxy | `TRUST_PROXY=1` when behind nginx, Caddy, Render, Fly or similar. |
+| Shutdown | SIGTERM/SIGINT finish in-flight requests, checkpoint the WAL and close the database. |
+| Tests | `npm test` (11 integration tests, temp database, no network). |

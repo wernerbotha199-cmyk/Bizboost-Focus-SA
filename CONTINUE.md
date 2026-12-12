@@ -80,3 +80,11 @@ Footer contrast has been corrected. Footer surfaces are light translucent glass,
 - README production item 4 done: double-submit CSRF token (`server/csrf.js`, mounted in `server/index.js` before the router). Client sends `X-CSRF-Token` from the `bb_csrf` cookie via `api()` / `csrfHeader()` in `client/src/api.js`.
 - Any new client call that changes data must go through `api()` or add `csrfHeader()`.
 - No styling, routes or existing behaviour changed.
+
+
+## Latest update — v2.7.2 (production hardening, no visual or behaviour change)
+- `server/app.js` now builds the Express app (`createApp`); `server/index.js` validates config, listens and shuts down gracefully (SIGTERM/SIGINT).
+- Production start is refused for: weak/placeholder `JWT_SECRET`, localhost `APP_ORIGIN`, and a weak/default `ADMIN_PASSWORD` when the first admin has to be created (`server/config.js`). Development is unchanged.
+- New: `/api/ready` (DB check), JSON request logs with request id (`server/logger.js`), audit trail table `audit_log` for admin actions and sign-in outcomes (`server/audit.js`, 400-day retention), per-account sign-in lockout (5 failures = 15 min, `server/loginThrottle.js`), `Permissions-Policy` header, `TRUST_PROXY`, `DATA_DIR`, `SEED_DEMO_DATA=false` option.
+- `npm test` runs `tests/api.test.mjs` (auth, CSRF, owner isolation, admin-only, filtering, approval, moderation, CSV, marketing CRUD, audit, lockout). `npm run backup` makes an integrity-checked SQLite backup.
+- Known open items for launch: email verification / password reset provider, admin MFA, admin role-management UI, CSP enforcement, POPIA/PAIA legal review, hosting choice.

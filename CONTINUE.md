@@ -95,3 +95,9 @@ Footer contrast has been corrected. Footer surfaces are light translucent glass,
 - CI (`.github/workflows/ci.yml`): check, tests, build, npm audit (critical), Docker build. Dependabot weekly.
 - Do not upgrade `zod` to 4 without re-testing every `.partial()` PATCH route: zod 4 applies defaults inside `.partial()` and would overwrite existing fields. The zod 3 advisory is accepted (1 MB body cap).
 - The Docker image was not built in the authoring environment (no Docker daemon); the same install/start steps were run by hand. CI builds it on the first PR.
+
+
+## Latest update — v2.7.3 repair (dependency majors reverted)
+- Dependabot PRs #6-#11 were merged together on 2026-12-12 and broke the install on main (`vite@8` needs a newer `@vitejs/plugin-react`; `react-dom@19` does not match `react@18`; Render's Docker build failed with ERESOLVE). `package.json` and `package-lock.json` are restored to the verified v2.7.3 versions (dotenv 16, express-rate-limit 7, concurrently 9, vite 6, react-dom 18). The GitHub Actions bumps (checkout 7, setup-node 7) are kept.
+- `.github/dependabot.yml` now ignores semver-major npm updates. Do majors as planned jobs: react + react-dom + react-router together, vite + plugin-react together, express-rate-limit 8 and dotenv 18 each with the tests, never zod 4 (see above).
+- Rule: merge Dependabot PRs one at a time and only when CI is green.

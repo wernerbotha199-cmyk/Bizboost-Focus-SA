@@ -19,3 +19,13 @@ mappers exist in the bundle (checked `Array.from`, `replace`, `sort`).
     node test/games.test.mjs
 Then upload `patched.js` as the Worker's module with existing bindings kept.
 Ask the cron to retry: POST /api/bizboost/newsletter/tick (team login) or wait for the next hour.
+
+## Newsletter upload (2026-12-26)
+- Weekly auto build is paused: `newsletter_settings.auto_enabled = 0, hold = 1` (flip back in
+  Admin > Newsletter to resume). Games, jokes and reading still come from the built-in library on manual build.
+- `patches/002-newsletter-upload.mjs` adds `POST /api/bizboost/newsletter/upload` (PDF via Workers AI
+  toMarkdown, or HTML) for Rentia and Christo's accounts only, plus `GET /api/bizboost/newsletter/img/:id`.
+  The previous issue is saved in `_newsletter_upload_log` (column `prev_data`) for restore.
+- `patches/003-admin-asset.mjs` + zone route `bizboost-sa.online/assets/main-Dk_NGOs8.js` serve the admin
+  bundle with the "Upload an issue" block (fails safe to the original file). Remove the route to undo.
+- Tests: `node test/games.test.mjs`, `SAMPLE_HTML=<file> node test/upload.test.mjs`.

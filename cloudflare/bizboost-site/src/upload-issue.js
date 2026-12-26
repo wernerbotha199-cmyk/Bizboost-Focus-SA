@@ -24,12 +24,12 @@ function BbUploadIssue({ notify: s, user: c }) {
     } catch (m) { s(Ce(m)); }
     setBusy(false);
   };
-  return e.jsxs("div", { style: { marginTop: 14, paddingTop: 14, borderTop: "1px solid rgba(0,0,0,.08)" }, children: [
+  return e.jsxs("div", { style: { marginTop: 14, padding: 14, borderRadius: 16, background: "rgba(123,63,228,.08)", border: "2px solid #7b3fe4" }, children: [
     e.jsx("b", { style: { display: "block", marginBottom: 4 }, children: "Upload an issue (PDF or HTML)" }),
     e.jsx("p", { style: { margin: "0 0 10px", fontSize: 13.5, color: "#4d6076" }, children: "For Rentia and Christo only. The businesses, pictures and wording are taken from your file and the games, jokes and reading stay as they are. AI reading can take up to a minute." }),
-    e.jsxs("label", { className: "crm-chip", style: { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 48, boxSizing: "border-box", cursor: busy ? "wait" : "pointer", opacity: busy ? .6 : 1 }, children: [
+    e.jsxs("label", { className: "crm-chip", style: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", minHeight: 56, boxSizing: "border-box", position: "relative", cursor: busy ? "wait" : "pointer", opacity: busy ? .7 : 1, background: "linear-gradient(135deg,#7b3fe4,#25113f)", color: "#fff", border: "none", borderRadius: 14, fontSize: 16, fontWeight: 800, letterSpacing: ".01em", boxShadow: "0 6px 18px rgba(123,63,228,.45)" }, children: [
       e.jsx("input", { type: "file", accept: ".pdf,.html,.htm,application/pdf,text/html", disabled: busy, onChange: pick, style: { position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" } }),
-      busy ? "Building from your file\u2026" : "Choose a PDF or HTML file"
+      busy ? "Building from your file\u2026" : "\u2B06 Upload PDF or HTML issue"
     ] })
   ] });
 }

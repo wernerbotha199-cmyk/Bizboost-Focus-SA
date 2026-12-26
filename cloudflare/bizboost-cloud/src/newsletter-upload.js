@@ -1,17 +1,16 @@
 // ---- BizBoost: manual newsletter upload (Rentia + Christo only) ----
 const NL_UPLOADERS = ["emmarentia299@gmail.com", "wernerbotha199@gmail.com", "christowernerbotha@gmail.com", "bothachristo198@gmail.com"];
-const NL_SYSTEM = "You turn a weekly small-business newsletter (supplied as text, with [IMG n] markers where pictures sit) into JSON for a website. Use the document's own wording and facts. Never invent businesses, phone numbers, e-mails or links, and never drop a business that is in the document. A business is one advertised client or promotion. Return only JSON.";
+const NL_SYSTEM = "You turn a weekly small-business newsletter (supplied as text, with [IMG n] markers where pictures sit) into JSON for a website. Use the document's own wording and facts. Every advertised business or promotion becomes one entry in businesses, including mascot or brand features; never invent or merge or drop one. For EVERY business fill n (name), c (2-3 word category, e.g. Energy, Services), h (the headline line), d (the one-sentence description), i (one fitting emoji), bul (every 'Label: text' line as [label, text] pairs) and img (the number of the [IMG n] marker closest after its text). Copy phone numbers as written in the document, in local format like 064 629 5769; ph is the call number, wa the WhatsApp number, em e-mail, web website. hero.title and hero.text come from the newsletter title and tagline. Return only JSON.";
 const NL_SCHEMA = {
   type: "object",
   properties: {
     hero: { type: "object", properties: { badge: { type: "string" }, title: { type: "string" }, text: { type: "string" } }, required: ["title", "text"] },
     editor: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } } },
     businesses: { type: "array", items: { type: "object", properties: {
-      n: { type: "string", description: "business name" }, c: { type: "string", description: "short category" },
-      h: { type: "string", description: "headline" }, d: { type: "string", description: "short description" },
-      bul: { type: "array", items: { type: "array", items: { type: "string" } }, description: "[label, text] pairs" },
-      ph: { type: "string" }, wa: { type: "string" }, em: { type: "string" }, web: { type: "string" },
-      img: { type: "integer", description: "the n of its [IMG n] picture, if any" }, i: { type: "string", description: "one emoji" } }, required: ["n"] } },
+      n: { type: "string" }, c: { type: "string" }, h: { type: "string" }, d: { type: "string" }, i: { type: "string" },
+      bul: { type: "array", items: { type: "array", items: { type: "string" } } },
+      ph: { type: "string" }, wa: { type: "string" }, em: { type: "string" }, web: { type: "string" }, img: { type: "integer" } },
+      required: ["n", "c", "h", "d", "i", "bul", "img"] } },
     tips: { type: "array", items: { type: "object", properties: { t: { type: "string" }, b: { type: "string" } } } },
     visibility: { type: "object", properties: { t: { type: "string" }, b: { type: "string" } } },
     cta: { type: "object", properties: { title: { type: "string" }, text: { type: "string" } } }

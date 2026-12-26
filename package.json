@@ -15,7 +15,7 @@
     "check": "node --check server/app.js && node --check server/config.js && node --check server/logger.js && node --check server/audit.js && node --check server/loginThrottle.js && node --check server/index.js && node --check server/db.js && node --check server/routes.js && node --check server/ai.js && node --check server/marketing.js && node --check server/csrf.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.8.1",
     "cookie-parser": "^1.4.7",

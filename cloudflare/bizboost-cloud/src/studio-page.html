@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BizBoost Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui,sans-serif;background:#1b0f2e;color:#f4eefc;height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit}button{background:#7b3fe4;color:#fff;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:36px}button.g{background:#35214f}button:disabled{opacity:.5}
+input,select,textarea{background:#2a1a45;color:#fff;border:1px solid #4a3470;border-radius:8px;padding:7px;width:100%}
+#bar{display:flex;gap:6px;padding:8px;background:#25113f;flex-wrap:wrap;align-items:center}#bar b{margin-right:auto}
+#main{flex:1;display:flex;min-height:0}#side,#props{width:250px;background:#25113f;overflow:auto;padding:8px;display:none}
+#mid{flex:1;display:flex;flex-direction:column;min-width:0}#frame{flex:1;border:0;background:#fff}
+#chat{background:#25113f;padding:8px;border-top:1px solid #4a3470}#log{max-height:110px;overflow:auto;font-size:13px;margin-bottom:6px}
+.row{display:flex;gap:6px;margin:4px 0;flex-wrap:wrap}.row>*{flex:1}.lab{font-size:11px;opacity:.7;margin-top:8px}
+.layer{padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.layer.sel{background:#7b3fe4}
+#tabs{display:flex;gap:4px;padding:4px 8px;background:#25113f}#tabs button{flex:1}
+body.t-layers #side,body.t-props #props{display:block;width:100%}body.t-layers #mid,body.t-props #mid{display:none}
+@media(min-width:900px){#side,#props{display:block!important;width:250px!important}#mid{display:flex!important}#tabs{display:none}}
+#login{margin:auto;max-width:320px;padding:20px}
+</style></head><body>
+<div id="login" style="display:none"><h2>BizBoost Studio</h2><p>Team sign-in</p><input id="em" placeholder="Email" autocomplete="username"><div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><div class="row"><button id="go">Sign in</button></div><p id="lerr" style="color:#f99"></p></div>
+<div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
+<div id="bar"><b>Studio</b><input id="dname" value="Untitled" style="width:130px"><select id="docs" style="width:130px"></select>
+<button class="g" id="tpl">Current edition</button><button class="g" id="open">Open file</button><button id="save">Save</button><button class="g" id="exp">Export HTML</button><button class="g" id="undo">Undo</button></div>
+<div id="tabs"><button class="g" data-t="canvas">Canvas</button><button class="g" data-t="layers">Layers</button><button class="g" data-t="props">Properties</button></div>
+<div id="main"><div id="side"><div class="lab">LAYERS (tap to select)</div><div id="layers"></div><div class="lab">KNOWLEDGE</div><input id="ktitle" placeholder="Title"><textarea id="ktext" rows="3" placeholder="Paste facts the AI should know"></textarea><div class="row"><button id="kadd">Add</button><button class="g" id="kfile">From file</button></div><div id="klist"></div></div>
+<div id="mid"><iframe id="frame" sandbox="allow-same-origin"></iframe>
+<div id="chat"><div id="log"></div><div class="row"><label><input type="checkbox" id="web" style="width:auto"> Web search</label><label><input type="checkbox" id="kn" checked style="width:auto"> Knowledge</label></div>
+<div class="row"><textarea id="msg" rows="2" placeholder="Tell the AI what to change (selected part, or whole page)"></textarea></div><div class="row"><button id="send">Ask AI</button><button class="g" id="img">Make image</button><button class="g" id="up">Upload image</button></div></div></div>
+<div id="props"><div class="lab">SELECTED: <span id="selname">none</span></div>
+<div class="lab">Text</div><textarea id="ptext" rows="3"></textarea>
+<div class="row"><div><div class="lab">Colour</div><input id="pcol" type="color"></div><div><div class="lab">Background</div><input id="pbg" type="color"></div></div>
+<div class="row"><div><div class="lab">Size px</div><input id="psz" type="number"></div><div><div class="lab">Padding px</div><input id="ppad" type="number"></div><div><div class="lab">Radius px</div><input id="prad" type="number"></div></div>
+<div class="row"><button class="g" id="bold">Bold</button><button class="g" id="al">Align</button></div>
+<div class="row"><button class="g" id="mup">Up</button><button class="g" id="mdn">Down</button><button class="g" id="dup">Duplicate</button><button class="g" id="del">Delete</button></div>
+<div class="row"><button class="g" id="addsec">Add section after</button><button class="g" id="swap">Replace image</button></div></div></div></div>
+<input type="file" id="f" style="display:none">
+<script>
+const API=location.origin;let tok=localStorage.getItem('bbstudio'),docId='',sel=null,hist=[];
+const $=id=>document.getElementById(id),fr=$('frame');
+async function api(p,m,b){const r=await fetch(API+'/api/bizboost/studio/'+p,{method:m||'GET',headers:{'content-type':'application/json',authorization:tok},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||r.status);return j}
+function log(t,me){const d=document.createElement('div');d.textContent=(me?'You: ':'AI: ')+t;$('log').appendChild(d);$('log').scrollTop=1e6}
+async function login(){try{const r=await fetch(API+'/api/collections/members/auth-with-password',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identity:$('em').value,password:$('pw').value})});const j=await r.json();if(!r.ok)throw new Error(j.message);tok=j.token;localStorage.setItem('bbstudio',tok);start()}catch(e){$('lerr').textContent=e.message}}
+$('go').onclick=login;
+async function start(){try{await api('docs');}catch(e){tok=null;localStorage.removeItem('bbstudio');$('login').style.display='block';$('app').style.display='none';return}
+$('login').style.display='none';$('app').style.display='flex';setDoc('<!doctype html><html><body style="font-family:system-ui;padding:16px"><h1>New page</h1><p>Open a file, load the current edition, or ask the AI to build something.</p></body></html>');refresh()}
+async function refresh(){const d=await api('docs');$('docs').innerHTML='<option value="">Saved…</option>'+d.items.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');const k=await api('knowledge');$('klist').innerHTML=k.items.map(x=>'<div class="layer" data-k="'+x.id+'">'+x.title+' ✕</div>').join('')}
+$('klist').onclick=async e=>{const k=e.target.dataset.k;if(k){await api('knowledge','DELETE',{id:k});refresh()}};
+function html(){return '<!doctype html>\n'+fr.contentDocument.documentElement.outerHTML.replace(/ data-bbsel="1"/g,'')}
+function setDoc(h,keep){if(!keep)hist=[];fr.srcdoc=h;fr.onload=()=>{const d=fr.contentDocument;d.body.addEventListener('click',e=>{e.preventDefault();pick(e.target)},true);layers()}}
+function snap(){hist.push(html());if(hist.length>30)hist.shift()}
+$('undo').onclick=()=>{const h=hist.pop();if(h)setDoc(h,true)};
+function pick(el){if(sel)sel.removeAttribute('data-bbsel');sel=el;if(!el||el===fr.contentDocument.body){sel=null;$('selname').textContent='none';return}el.setAttribute('data-bbsel','1');el.style.outline='2px solid #7b3fe4';fr.contentDocument.querySelectorAll('[data-bbsel]').forEach(x=>{if(x!==el){x.removeAttribute('data-bbsel');x.style.outline=''}});const cs=getComputedStyle(el),hex=c=>'#'+(c.match(/\d+/g)||[0,0,0]).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join('');$('selname').textContent=el.tagName.toLowerCase()+(el.className?'.'+String(el.className).split(' ')[0]:'');$('ptext').value=el.children.length?'':el.textContent;$('pcol').value=hex(cs.color);$('pbg').value=hex(cs.backgroundColor);$('psz').value=parseInt(cs.fontSize);$('ppad').value=parseInt(cs.paddingTop);$('prad').value=parseInt(cs.borderTopLeftRadius);layers()}
+function layers(){const b=fr.contentDocument.body,out=[];(function w(n,d){[...n.children].forEach(c=>{if(['SCRIPT','STYLE'].includes(c.tagName))return;out.push([c,d]);if(d<3)w(c,d+1)})})(b,0);$('layers').innerHTML='';out.forEach(([c,d])=>{const x=document.createElement('div');x.className='layer'+(c===sel?' sel':'');x.style.paddingLeft=6+d*12+'px';x.textContent=c.tagName.toLowerCase()+' '+(c.textContent||'').trim().slice(0,24);x.onclick=()=>{pick(c);c.scrollIntoView({block:'center'})};$('layers').appendChild(x)})}
+function edit(f){if(!sel)return alert('Tap something on the page first.');snap();f(sel);layers()}
+$('ptext').oninput=()=>edit(e=>{if(!e.children.length)e.textContent=$('ptext').value});
+$('pcol').oninput=()=>edit(e=>e.style.color=$('pcol').value);$('pbg').oninput=()=>edit(e=>e.style.backgroundColor=$('pbg').value);
+$('psz').oninput=()=>edit(e=>e.style.fontSize=$('psz').value+'px');$('ppad').oninput=()=>edit(e=>e.style.padding=$('ppad').value+'px');$('prad').oninput=()=>edit(e=>e.style.borderRadius=$('prad').value+'px');
+$('bold').onclick=()=>edit(e=>e.style.fontWeight=e.style.fontWeight==='700'?'400':'700');
+$('al').onclick=()=>edit(e=>{const o=['left','center','right'];e.style.textAlign=o[(o.indexOf(e.style.textAlign)+1)%3]});
+$('mup').onclick=()=>edit(e=>e.previousElementSibling&&e.parentNode.insertBefore(e,e.previousElementSibling));
+$('mdn').onclick=()=>edit(e=>e.nextElementSibling&&e.parentNode.insertBefore(e.nextElementSibling,e));
+$('dup').onclick=()=>edit(e=>e.after(e.cloneNode(true)));$('del').onclick=()=>edit(e=>{e.remove();sel=null});
+$('addsec').onclick=()=>edit(e=>{const s=fr.contentDocument.createElement('section');s.innerHTML='<h2>New section</h2><p>Edit this text.</p>';e.after(s)});
+let fileMode='';function pickFile(m,acc){fileMode=m;$('f').accept=acc;$('f').value='';$('f').click()}
+$('up').onclick=()=>pickFile('img','image/*');$('swap').onclick=()=>pickFile('swap','image/*');$('open').onclick=()=>pickFile('open','.html,.htm,.txt,.pdf');$('kfile').onclick=()=>pickFile('know','.txt,.md,.html,.pdf');
+const b64=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+$('f').onchange=async()=>{const f=$('f').files[0];if(!f)return;try{
+if(fileMode==='img'||fileMode==='swap'){const u=await b64(f);snap();if(fileMode==='swap'&&sel&&sel.tagName==='IMG')sel.src=u;else{const i=fr.contentDocument.createElement('img');i.src=u;i.style.maxWidth='100%';(sel||fr.contentDocument.body).after?sel?sel.after(i):fr.contentDocument.body.appendChild(i):0}layers();return}
+let text;if(/pdf$/i.test(f.name)){const u=await b64(f);text=(await api('extract','POST',{name:f.name,base64:u.split(',')[1]})).text}else text=await f.text();
+if(fileMode==='open'){setDoc(/pdf$/i.test(f.name)?'<!doctype html><html><body style="font-family:system-ui;padding:16px"><pre style="white-space:pre-wrap">'+text.replace(/</g,'&lt;')+'</pre></body></html>':text);$('dname').value=f.name.replace(/\.\w+$/,'')}
+else{await api('knowledge','POST',{title:f.name,text:text.replace(/<[^>]+>/g,' ')});refresh()}}catch(e){alert(e.message)}};
+$('kadd').onclick=async()=>{if(!$('ktext').value)return;await api('knowledge','POST',{title:$('ktitle').value||'Note',text:$('ktext').value});$('ktext').value='';$('ktitle').value='';refresh()};
+$('send').onclick=async()=>{const m=$('msg').value.trim();if(!m)return;log(m,1);$('msg').value='';$('send').disabled=true;try{const r=await api('chat','POST',{message:m,html:html(),selection:sel?sel.outerHTML.replace(/ data-bbsel="1"/g,''):'',search:$('web').checked,knowledge:$('kn').checked});snap();if(r.selection&&sel){const t=fr.contentDocument.createElement('div');t.innerHTML=r.html;const n=t.firstElementChild;if(n){sel.replaceWith(n);sel=null}}else setDoc(r.html,true);log(r.reply+(r.sources&&r.sources.length?' (used '+r.sources.length+' web results)':''))}catch(e){log('Could not do that: '+e.message)}$('send').disabled=false};
+$('img').onclick=async()=>{const p=$('msg').value.trim();if(!p)return alert('Describe the image in the box first.');$('img').disabled=true;try{const r=await fetch(API+'/api/bizboost/design/image',{method:'POST',headers:{'content-type':'application/json',authorization:tok},body:JSON.stringify({prompt:p})});const j=await r.json();if(!r.ok)throw new Error(j.message||r.status);const u=j.image;if(!u)throw new Error(j.error||'no image');snap();if(sel&&sel.tagName==='IMG')sel.src=u;else{const i=fr.contentDocument.createElement('img');i.src=u;i.style.maxWidth='100%';(sel?sel.after(i):fr.contentDocument.body.appendChild(i))}log('Image added.');layers()}catch(e){log('Image failed: '+e.message)}$('img').disabled=false};
+$('tpl').onclick=async()=>{const r=await api('template');setDoc(r.html);$('dname').value='Current edition'};
+$('save').onclick=async()=>{const r=await api('docs','POST',{id:docId,name:$('dname').value,html:html()});docId=r.id;refresh();log('Saved.')};
+$('docs').onchange=async()=>{if(!$('docs').value)return;const d=await api('docs?id='+$('docs').value);docId=d.id;$('dname').value=d.name;setDoc(d.html)};
+$('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html()],{type:'text/html'}));a.download=($('dname').value||'page')+'.html';a.click()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.body.className='t-'+b.dataset.t});
+start();
+</script></body></html>

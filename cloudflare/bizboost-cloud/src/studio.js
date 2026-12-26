@@ -60,6 +60,13 @@ async function studioRoute(env, req, p, ctx, body) {
   await stEnsure(env);
   const by = String(ctx.auth.email || "");
   if (p === "/api/bizboost/studio/chat" && req.method === "POST") return json2(200, await studioChat(env, body));
+  if (p === "/api/bizboost/studio/write" && req.method === "POST") {
+    const q = String(body.prompt || "").slice(0, 1500);
+    if (!q) throw new HttpError(400, "Say what to write.");
+    let k = ""; try { k = await stKnowledge(env, q); } catch (_) { }
+    const r = await env.AI.run(ST_MODEL, { messages: [{ role: "system", content: "You write short, friendly, plain-English copy for small South African businesses. Reply with only the text, no quotes or preamble." }, { role: "user", content: q + (body.current ? "\n\nCurrent text:\n" + String(body.current).slice(0, 3000) : "") + (k ? "\n\nKnowledge:\n" + k : "") }], max_tokens: 800 });
+    return json2(200, { text: String(r && r.response || "").trim() });
+  }
   if (p === "/api/bizboost/studio/search" && req.method === "POST") return json2(200, { results: await stSearch(body.q || "") });
   if (p === "/api/bizboost/studio/extract" && req.method === "POST") {
     const bytes = Uint8Array.from(atob(String(body.base64 || "")), (c) => c.charCodeAt(0));

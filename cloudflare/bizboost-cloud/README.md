@@ -35,3 +35,10 @@ Ask the cron to retry: POST /api/bizboost/newsletter/tick (team login) or wait f
 (image, write text, link to Studio). Apply in order to the live script (`applyPatch`), PUT `bizboost-cloud` with bindings kept, then
 `curl -I https://bizboost-sa.online/assets/main-Dk_NGOs8.js` should show `x-bb-widget: design-ai`.
 Patch 003 must already be live (it is). Run `node test/*.test.mjs` first.
+
+## Manual deploy (if Worker uploads from the assistant stay blocked)
+1. Cloudflare dashboard > Workers & Pages > `bizboost-cloud` > Edit code (or `wrangler`), copy the whole current script to a file `live.js` and keep it as the backup.
+2. `node patches/apply-all.mjs live.js patched.js` (prints which patches applied; stops if an anchor is missing).
+3. Paste `patched.js` back (or `wrangler deploy`), keeping bindings (AI, DB, REALTIME) and the cron.
+4. Check: `/api/health` is 200; `https://bizboost-sa.online/assets/main-Dk_NGOs8.js` has header `x-bb-widget: design-ai`; `https://api.bizboost-ai.online/studio` loads; unsigned POST `/api/bizboost/contacts-sync` gives 403.
+5. Rollback: paste `live.js` back.

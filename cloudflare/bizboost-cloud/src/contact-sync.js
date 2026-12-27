@@ -45,6 +45,7 @@ export async function runSync(env, apply) {
   const plan = planSync(contacts, listings);
   const rep = { addListings: plan.addListings.map((c) => c.company || c.name), addContacts: plan.addContacts.map((b) => b.name), mergeListings: plan.mergeListings.map((m) => m.keep.name + " x" + m.drop.length), mergeContacts: plan.mergeContacts.map((m) => (m.keep.company || m.keep.name) + " x" + m.drop.length), applied: !!apply };
   if (!apply) return rep;
+  if (!(plan.addListings.length + plan.addContacts.length + plan.mergeListings.length + plan.mergeContacts.length)) return rep;
   await db.prepare("CREATE TABLE IF NOT EXISTS _sync_log (id TEXT PRIMARY KEY, at TEXT, action TEXT, tbl TEXT, row TEXT)").run();
   const log = (action, tbl, row) => db.prepare("INSERT INTO _sync_log (id,at,action,tbl,row) VALUES (?,?,?,?,?)").bind(CS_ID(), CS_NOW(), action, tbl, JSON.stringify(row)).run();
   const fill = async (tbl, keep, drop) => {

@@ -183,3 +183,35 @@ test('AI image: generated, stored as the member\'s own asset, limited per day, p
   assert.equal((await g('x')).status, 201); assert.equal((await g('y')).status, 429);
   assert.equal((await call(worker, env, APEX, '/api/sites/generate-image', { method: 'POST', token: '' , body: {} })).status, 401);
 });
+
+test('enquiry email: sent only when RESEND_API_KEY is set, to the business email, with reply-to; stored either way', async () => {
+  const { env, t, act } = await setup(); await act('mema');
+  await call(worker, env, APEX, '/api/sites/claim', { method: 'POST', token: t.a, body: { slug: 'lynies' } });
+  await call(worker, env, APEX, '/api/sites/draft', { method: 'PUT', token: t.a, body: { content: biz('L') } });
+  await call(worker, env, APEX, '/api/sites/publish', { method: 'POST', token: t.a });
+  const form = (n) => { const f = new FormData(); f.set('name', n); f.set('contact', 'cust@example.com'); f.set('message', 'Hi\r\nBcc: x@y.z'); f.set('consent', '1'); return f; };
+  const post = (n) => worker.fetch(new Request('https://lynies.' + APEX + '/_bb/enquiry', { method: 'POST', body: form(n) }), env, { waitUntil: (p) => pending.push(p) });
+  const pending = []; const sent = []; const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u, o) => { sent.push([u, JSON.parse(o.body), o.headers]); return new Response('{}', { status: 200 }); };
+  try {
+    assert.equal((await post('No key')).status, 200); await Promise.all(pending); assert.equal(sent.length, 0);
+    env.RESEND_API_KEY = 'k_test'; env.MAIL_FROM = 'BizBoost <noreply@example.com>';
+    assert.equal((await post('Sipho\r\nBcc: evil@x.z')).status, 200); await Promise.all(pending);
+  } finally { globalThis.fetch = realFetch; }
+  assert.equal(sent.length, 1); const [u, b, h] = sent[0];
+  assert.equal(u, 'https://api.resend.com/emails'); assert.equal(h.authorization, 'Bearer k_test');
+  assert.ok(!/[\r\n]/.test(b.subject)); assert.equal(b.reply_to, 'cust@example.com'); assert.ok(b.to[0].includes('@'));
+  assert.equal(env.DB.raw.prepare('SELECT count(*) n FROM bbs_enquiries').get().n, 2);
+  assert.equal(env.DB.raw.prepare("SELECT detail FROM bbs_events WHERE action='enquiry.email'").get().detail, 'sent');
+});
+
+test('dashboard patch: adds the builder link once, fails safe, and the real bundle matches', async () => {
+  const { patchBundle } = await import('../src/bundle.js');
+  assert.equal(patchBundle('nothing here'), null);
+  const real = process.env.BUNDLE || '/nonexistent';
+  const fs = await import('node:fs'); if (!fs.existsSync(real)) return;
+  const src = fs.readFileSync(real, 'utf8'); const out = patchBundle(src);
+  assert.ok(out, 'anchors must match the deployed bundle exactly once');
+  assert.equal(patchBundle(out), null);   // idempotent
+  assert.ok(out.includes('e.jsx(BbBuilderLink,{}),e.jsx(') || out.includes('e.jsx(BbBuilderLink,{}),t.role'));
+});

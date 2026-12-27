@@ -1,0 +1,1 @@
+{ "name": "bizboost-sites", "private": true, "type": "module", "scripts": { "test": "node --test test/sites.test.mjs" } }

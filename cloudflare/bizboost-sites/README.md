@@ -1,0 +1,31 @@
+# bizboost-sites: AI website builder (multi-tenant)
+
+One Worker serves every member site (`<slug>.bizboost-sa.online`) from D1, plus the member builder (`/builder`),
+the member API (`/api/sites/*`) and admin controls. No Pages project per member, no build step, no code from members.
+Status: code + tests only. NOT deployed. The live `bizboost-cloud` Worker and all existing tables are untouched.
+
+## Safety design
+- Additive D1 migration only (`migrations/001_sites.sql`, `bbs_*` tables). `members` is only READ (to verify the same session token).
+- Separate Worker: rolling back = remove the routes (site returns to exactly how it is now).
+- Members supply data, never HTML. Fixed templates, everything escaped, tenant pages served with `script-src 'none'` CSP.
+- Tenant isolation: member id always comes from the verified token, every query is scoped by it; assets checked for ownership.
+- Uploads: PNG/JPG/WebP sniffed by bytes, 1.5 MB, 12 per member. SVG/HTML rejected.
+- AI (Workers AI, no key): may only rewrite copy fields; contact details, address, links, colours, images are never changed by it. Daily per-member limit.
+- Lifecycle: `active -> cancellation_pending -> deactivation_scheduled -> deactivated -> reinstated`. Deactivation date is capped at 30 days
+  after cancellation; daily cron enforces it; edit/publish blocked after; data retained `retention_days` (default 365) then purged.
+- Payments are admin-managed (`paid_until`), gateway can be added later.
+
+## Tests
+`npm test` (Node 22). 13 tests cover XSS, auth forgery, three-member isolation, publishing, WhatsApp link, enquiries, cancellation timing, suspend/resume, retention, AI limit.
+
+## Deploy (needs Christo's approval and permissions; do in this order)
+1. **Review DNS first** (list all records of bizboost-sa.online). A wildcard record never overrides explicit records, but any
+   proxied subdomain currently served by Pages/another Worker must be checked before the wildcard route is added.
+2. Apply `migrations/001_sites.sql` to D1 `bizboost_cloud` (take a D1 export first).
+3. Upload Worker `bizboost-sites` (workers.dev only). Test with three members on the workers.dev staging URL: tenant pages need the Host header, so
+   staging uses the real hostname only after step 4; before that use `/builder` + `/api/sites/*` on workers.dev.
+4. Add DNS: proxied `AAAA 100::` (or A 192.0.2.1) record named `*`. Add routes listed in `wrangler.toml`, including the no-Worker route for `www`.
+5. In `/builder` as admin: Activate access for chosen members. Nothing is public until a member presses Publish.
+6. Add a "Website builder" link to the member area (one link; no restyle).
+## Not built yet
+Email notification of enquiries (enquiries are stored and shown in the builder; Brevo/Resend can be bound later), password recovery (reuses the existing bizboost-cloud flow), Turnstile, member-facing privacy notice text (needs legal review).

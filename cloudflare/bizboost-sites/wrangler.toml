@@ -1,0 +1,25 @@
+# NOT DEPLOYED. Separate Worker so the live `bizboost-cloud` Worker is never modified.
+name = "bizboost-sites"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true          # staging first: https://bizboost-sites.<subdomain>.workers.dev
+
+[vars]
+BASE_DOMAIN = "bizboost-sa.online"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]            # SAME database as bizboost-cloud (new bbs_* tables only; members is read-only)
+binding = "DB"
+database_name = "bizboost_cloud"
+database_id = "5cba8547-c925-488c-9181-cd7837d405a7"
+
+[triggers]
+crons = ["17 1 * * *"]      # daily 01:17 UTC lifecycle check
+
+# Routes are added ONLY at go-live, after DNS review (see README):
+#   *.bizboost-sa.online/*            -> bizboost-sites
+#   bizboost-sa.online/api/sites/*    -> bizboost-sites
+#   bizboost-sa.online/builder*       -> bizboost-sites
+#   www.bizboost-sa.online/*          -> (no Worker) so www is never captured by the wildcard

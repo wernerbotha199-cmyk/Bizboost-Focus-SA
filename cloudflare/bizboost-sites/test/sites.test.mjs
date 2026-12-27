@@ -157,3 +157,29 @@ test('AI daily limit enforced; non-site paths pass through', async () => {
   const g = () => call(worker, env, APEX, '/api/sites/generate', { method: 'POST', token: t.a, body: { content: biz('L') } });
   assert.equal((await g()).status, 200); assert.equal((await g()).status, 200); assert.equal((await g()).status, 429);
 });
+
+test('uploaded image is served back byte-for-byte on the public site (D1 returns blobs as arrays)', async () => {
+  const { env, t, act } = await setup(); await act('mema');
+  await call(worker, env, APEX, '/api/sites/claim', { method: 'POST', token: t.a, body: { slug: 'lynies' } });
+  const { id } = await (await call(worker, env, APEX, '/api/sites/assets', { method: 'POST', token: t.a, raw: PNG })).json();
+  await call(worker, env, APEX, '/api/sites/draft', { method: 'PUT', token: t.a, body: { content: { ...biz('L'), brand: { logo: id } } } });
+  assert.equal((await call(worker, env, APEX, '/api/sites/publish', { method: 'POST', token: t.a })).status, 200);
+  const r = await call(worker, env, 'lynies.' + APEX, '/_bb/img/' + id);
+  assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/png');
+  assert.deepEqual(new Uint8Array(await r.arrayBuffer()), new Uint8Array(PNG));
+  const pv = await (await call(worker, env, APEX, '/api/sites/preview', { token: t.a })).json(); assert.ok(pv.html.includes('data:image/png;base64,'));
+});
+
+test('AI image: generated, stored as the member\'s own asset, limited per day, prompt sanitised', async () => {
+  const { env, t, act } = await setup(); await act('mema'); await act('memb');
+  await call(worker, env, APEX, '/api/sites/claim', { method: 'POST', token: t.a, body: { slug: 'lynies' } });
+  await call(worker, env, APEX, '/api/sites/draft', { method: 'PUT', token: t.a, body: { content: biz('L') } });
+  let seen; const run = env.AI.run; env.AI.run = async (m, i) => { seen = i; return run(m, i); };
+  const g = (idea) => call(worker, env, APEX, '/api/sites/generate-image', { method: 'POST', token: t.a, body: { kind: 'hero', idea } });
+  const r = await g('fresh bread <script>alert(1)</script>'); assert.equal(r.status, 201); const { id } = await r.json();
+  assert.ok(!/[<>]/.test(seen.prompt)); assert.match(seen.prompt, /No text/);
+  const row = env.DB.raw.prepare('SELECT member_id,mime FROM bbs_assets WHERE id=?').get(id); assert.equal(row.member_id, 'mema'); assert.equal(row.mime, 'image/png');
+  env.DB.raw.prepare("INSERT INTO bbs_settings (k,v) VALUES ('ai_image_daily_limit','2') ON CONFLICT(k) DO UPDATE SET v='2'").run();
+  assert.equal((await g('x')).status, 201); assert.equal((await g('y')).status, 429);
+  assert.equal((await call(worker, env, APEX, '/api/sites/generate-image', { method: 'POST', token: '' , body: {} })).status, 401);
+});

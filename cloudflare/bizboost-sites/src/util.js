@@ -17,3 +17,12 @@ export async function setting(env, k, dflt) {
   const r = await env.DB.prepare('SELECT v FROM bbs_settings WHERE k=?').bind(k).first();
   return r ? r.v : dflt;
 }
+
+// D1 returns BLOB columns as a plain array of numbers (not bytes), so always normalise before serving or encoding.
+export function bytesOf(x) {
+  if (x instanceof Uint8Array) return x;
+  if (x instanceof ArrayBuffer) return new Uint8Array(x);
+  if (Array.isArray(x)) return Uint8Array.from(x);
+  if (ArrayBuffer.isView(x)) return new Uint8Array(x.buffer, x.byteOffset, x.byteLength);
+  return new Uint8Array(0);
+}

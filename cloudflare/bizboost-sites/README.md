@@ -29,3 +29,9 @@ Status: code + tests only. NOT deployed. The live `bizboost-cloud` Worker and al
 6. Add a "Website builder" link to the member area (one link; no restyle).
 ## Not built yet
 Email notification of enquiries (enquiries are stored and shown in the builder; Brevo/Resend can be bound later), password recovery (reuses the existing bizboost-cloud flow), Turnstile, member-facing privacy notice text (needs legal review).
+
+## AI pictures (added 2026-12-27)
+Members can press "AI logo / AI banner / AI gallery picture" in step 3 of the builder. The Worker calls Workers AI `@cf/black-forest-labs/flux-1-schnell` (binding `AI`), checks the bytes are a real PNG/JPG/WebP, and stores them in `bbs_assets` (D1, persistent) like an uploaded image. Limits: 5 AI pictures per member per day (`ai_image_daily_limit` in `bbs_settings`), 12 images per member in total, 1.5 MB each. Prompts are built from the member's business facts; free text is reduced to letters and numbers. The builder tells members that AI pictures are illustrations, not photos of their business.
+
+## Fix: images served empty (2026-12-27)
+D1 returns BLOB columns as plain arrays of numbers. Serving them directly gave empty responses, so published images did not show. `bytesOf()` in `src/util.js` now normalises them, and the test D1 shim returns blobs as arrays so a regression fails the tests.

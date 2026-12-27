@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { __test } from '../src/auth.js';
 const here = dirname(fileURLToPath(import.meta.url));
+// Real D1 returns BLOB columns as plain arrays of numbers; mimic that so tests catch byte-handling bugs.
+const d1row = (r) => { if (!r) return null; const o = {}; for (const k in r) o[k] = r[k] instanceof Uint8Array ? Array.from(r[k]) : r[k]; return o; };
 // Minimal D1 shim over node:sqlite so the real SQL runs in tests.
 export function makeDB() {
   const db = new DatabaseSync(':memory:');
@@ -13,8 +15,8 @@ export function makeDB() {
   const wrap = (sql, args = []) => ({
     bind: (...a) => wrap(sql, a),
     run: async () => { const r = db.prepare(sql).run(...args); return { success: true, meta: { changes: r.changes } }; },
-    first: async () => db.prepare(sql).get(...args) || null,
-    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    first: async () => d1row(db.prepare(sql).get(...args)),
+    all: async () => ({ results: db.prepare(sql).all(...args).map(d1row) }),
   });
   return { raw: db, prepare: (sql) => wrap(sql) };
 }
@@ -30,7 +32,7 @@ export function makeEnv(aiOut) {
   const DB = makeDB();
   DB.raw.prepare("INSERT INTO _collections VALUES ('pbc_2620428958','members','auth',?)").run(JSON.stringify({ authToken: { secret: 'colsecret', duration: 432000 } }));
   DB.raw.prepare("INSERT INTO _collections VALUES ('pbc_3142635823','_superusers','auth',?)").run(JSON.stringify({ authToken: { secret: 'colsecret' } }));
-  return { DB, BASE_DOMAIN: 'bizboost-sa.online', AI: { run: async () => ({ response: JSON.stringify(aiOut || { tagline: 'Fresh bread daily', intro: 'A local bakery.', about: 'We bake.', whyChoose: ['Local'], services: [{ title: 'Bread', description: 'Baked fresh.' }] }) }) } };
+  return { DB, BASE_DOMAIN: 'bizboost-sa.online', AI: { run: async (model) => model.includes('flux') ? { image: Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,0,1,2,3,4]).toString('base64') } : ({ response: JSON.stringify(aiOut || { tagline: 'Fresh bread daily', intro: 'A local bakery.', about: 'We bake.', whyChoose: ['Local'], services: [{ title: 'Bread', description: 'Baked fresh.' }] }) }) } };
 }
 export const call = (worker, env, host, path, { method = 'GET', token, body, raw, headers = {} } = {}) => {
   const h = { ...headers }; if (token) h.authorization = 'Bearer ' + token;

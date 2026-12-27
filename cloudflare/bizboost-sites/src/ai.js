@@ -30,3 +30,21 @@ export async function generateCopy(env, content, instruction) {
   if (!out) throw new HttpError(502, 'The AI did not return usable text. Please try again.');
   return mergeCopy(content, out);
 }
+
+const IMG_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+const KIND = { logo: 'a simple, clean, flat vector-style logo mark on a plain background', hero: 'a wide, bright, professional banner photograph', gallery: 'a clean, professional photograph' };
+// Builds a prompt from the member's own business facts. Member text is reduced to plain letters/numbers and capped. Images never contain text or real people's faces.
+export function imagePrompt(content, kind, idea) {
+  const b = content.business; const clean = (t, n) => String(t || '').replace(/[^\p{L}\p{N} ,.'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+  const what = clean(idea, 160) || clean(b.services.map((x) => x.title).join(', '), 120) || clean(b.category, 40);
+  return (KIND[kind] || KIND.gallery) + ' for a small South African ' + clean(b.category, 40) + ' business' + (what ? ': ' + what : '') + '. No text, no letters, no words, no watermarks, no people\'s faces.';
+}
+export async function generateImage(env, content, kind, idea) {
+  let r;
+  try { r = await env.AI.run(IMG_MODEL, { prompt: imagePrompt(content, kind, idea), steps: 4 }); }
+  catch (e) { throw new HttpError(503, 'The AI picture helper is busy right now. Please try again in a minute.'); }
+  const b64 = r && r.image; if (typeof b64 !== 'string' || !b64) throw new HttpError(502, 'The AI did not return a picture. Please try again.');
+  const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  if (u.byteLength > 1572864) throw new HttpError(502, 'The AI picture was too large. Please try again.');
+  return u;
+}

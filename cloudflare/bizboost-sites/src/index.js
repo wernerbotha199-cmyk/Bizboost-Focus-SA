@@ -1,8 +1,8 @@
-import { HttpError, json, now, uid, cleanSlug, logEvent, setting } from './util.js';
+import { HttpError, json, now, uid, cleanSlug, logEvent, setting, bytesOf } from './util.js';
 import { requireMember, requireAdmin, authMember } from './auth.js';
 import { cleanContent, requirePublishable, sniffImage, MAX_IMAGE } from './validate.js';
 import { renderSite, SITE_CSP, UNAVAILABLE_HTML } from './render.js';
-import { generateCopy } from './ai.js';
+import { generateCopy, generateImage } from './ai.js';
 import { getAccess, canUseBuilder, activate, suspend, resume, recordCancellation, deactivateNow, reinstate, runLifecycle } from './lifecycle.js';
 import { BUILDER_HTML } from './builder-page.js';
 
@@ -30,7 +30,7 @@ async function tenant(env, req, url, slug) {
     if (!live || !/^[a-f0-9]{24}$/.test(id)) return new Response('Not found', { status: 404 });
     const a = await env.DB.prepare('SELECT mime,bytes FROM bbs_assets WHERE id=? AND site_id=?').bind(id, s.id).first();
     if (!a) return new Response('Not found', { status: 404 });
-    return new Response(a.bytes, { headers: { 'content-type': a.mime, 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=3600', 'content-security-policy': "default-src 'none'" } });
+    return new Response(bytesOf(a.bytes), { headers: { 'content-type': a.mime, 'x-content-type-options': 'nosniff', 'cache-control': 'public, max-age=3600', 'content-security-policy': "default-src 'none'" } });
   }
   if (url.pathname === '/_bb/enquiry' && req.method === 'POST') {
     if (!live) return new Response('Not found', { status: 404 });
@@ -97,7 +97,7 @@ async function api(env, req, url) {
     const mem = await requireMember(env, req); const s = await mySite(env, mem.id); if (!s) throw new HttpError(404, 'Nothing to preview yet.');
     const c = cleanContent(JSON.parse(s.draft_json || '{}'));
     const ids = [c.brand.logo, c.brand.hero, ...c.brand.gallery].filter(Boolean); const map = {};
-    for (const id of ids) { const a = await env.DB.prepare('SELECT mime,bytes FROM bbs_assets WHERE id=? AND member_id=?').bind(id, mem.id).first(); if (a) map[id] = 'data:' + a.mime + ';base64,' + toB64(a.bytes); }
+    for (const id of ids) { const a = await env.DB.prepare('SELECT mime,bytes FROM bbs_assets WHERE id=? AND member_id=?').bind(id, mem.id).first(); if (a) map[id] = 'data:' + a.mime + ';base64,' + toB64(bytesOf(a.bytes)); }
     return json(200, { html: renderSite(c, { preview: true, imgSrc: (id) => map[id] || '' }) });
   }
   if (p === '/api/sites/publish' && m === 'POST') {
@@ -123,6 +123,22 @@ async function api(env, req, url) {
     const n = await env.DB.prepare('SELECT count(*) n FROM bbs_assets WHERE member_id=?').bind(mem.id).first(); if (n.n >= 12) throw new HttpError(409, 'You have reached the image limit (12). Remove one first.');
     const id = uid(12);
     await env.DB.prepare('INSERT INTO bbs_assets (id,member_id,site_id,mime,bytes,size,created) VALUES (?,?,?,?,?,?,?)').bind(id, mem.id, s.id, mime, new Uint8Array(buf), buf.byteLength, now()).run();
+    return json(201, { id });
+  }
+  if (p === '/api/sites/generate-image' && m === 'POST') {
+    const mem = await requireMember(env, req); await needBuilder(env, mem);
+    const s = await mySite(env, mem.id); if (!s) throw new HttpError(404, 'Choose your web address first.');
+    const b = await readJson(req); const kind = ['logo', 'hero', 'gallery'].includes(b.kind) ? b.kind : 'gallery';
+    const c = cleanContent(JSON.parse(s.draft_json || '{}'));
+    const n = await env.DB.prepare('SELECT count(*) n FROM bbs_assets WHERE member_id=?').bind(mem.id).first(); if (n.n >= 12) throw new HttpError(409, 'You have reached the image limit (12). Remove one first.');
+    const day = now().slice(0, 10); const limit = +(await setting(env, 'ai_image_daily_limit', '5'));
+    const u = await env.DB.prepare('INSERT INTO bbs_ai_usage (member_id,day,n) VALUES (?,?,1) ON CONFLICT(member_id,day) DO UPDATE SET n=n+1 RETURNING n').bind('img:' + mem.id, day).first();
+    if (u.n > limit) throw new HttpError(429, 'You have used today\'s AI picture allowance. Please try again tomorrow or upload your own picture.');
+    const bytes = await generateImage(env, c, kind, b.idea);
+    const mime = sniffImage(bytes.buffer); if (!mime) throw new HttpError(502, 'The AI did not return a usable picture. Please try again.');
+    const id = uid(12);
+    await env.DB.prepare('INSERT INTO bbs_assets (id,member_id,site_id,mime,bytes,size,created) VALUES (?,?,?,?,?,?,?)').bind(id, mem.id, s.id, mime, bytes, bytes.byteLength, now()).run();
+    await logEvent(env, mem.id, mem.id, 'asset.ai', kind);
     return json(201, { id });
   }
   const asset = /^\/api\/sites\/assets\/([a-f0-9]{24})$/.exec(p);
@@ -165,7 +181,7 @@ async function assertAssetsOwned(env, memberId, c) {
   const ids = [c.brand.logo, c.brand.hero, ...c.brand.gallery].filter(Boolean);
   for (const id of ids) { const a = await env.DB.prepare('SELECT 1 x FROM bbs_assets WHERE id=? AND member_id=?').bind(id, memberId).first(); if (!a) throw new HttpError(400, 'One of the images does not belong to your account.'); }
 }
-function toB64(bytes) { const u = new Uint8Array(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); }
+function toB64(bytes) { const u = bytesOf(bytes); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); }
 
 export default {
   async fetch(req, env, ctx) {

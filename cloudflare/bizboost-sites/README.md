@@ -35,3 +35,10 @@ Members can press "AI logo / AI banner / AI gallery picture" in step 3 of the bu
 
 ## Fix: images served empty (2026-12-27)
 D1 returns BLOB columns as plain arrays of numbers. Serving them directly gave empty responses, so published images did not show. `bytesOf()` in `src/util.js` now normalises them, and the test D1 shim returns blobs as arrays so a regression fails the tests.
+
+## Enquiry emails (added 2026-12-27)
+When someone uses a member site's enquiry form, the Worker can email the member (their business email, else their account email) with the visitor as reply-to. It stays OFF until both exist on the `bizboost-sites` Worker: secret `RESEND_API_KEY` (a Resend key made for this Worker) and plain variable `MAIL_FROM` (a sender on a domain verified in Resend, e.g. `BizBoost SA <name@your-verified-domain>`). Without them enquiries are still stored and shown in the builder. Results are logged in `bbs_events` as `enquiry.email`.
+
+## Member dashboard link (added 2026-12-27)
+`src/bundle.js` adds a "Website builder" link to Quick links on `/dashboard`, only for members the builder is switched on for (`/api/sites/me` returns `canBuild`). The front-end source is lost, so the Worker patches the deployed bundle on the fly: zone routes `bizboost-sa.online/assets/main-Dk_NGOs8.js` and `www.` now point to `bizboost-sites`, which takes the already-patched file from `bizboost-cloud` through the service binding `CLOUD` and adds the link. If an anchor does not match exactly once, or anything fails, the unchanged file is served.
+**Rollback:** set those two routes' script back to `bizboost-cloud` (Cloudflare dashboard, Workers Routes, or API `PUT /zones/{zone}/workers/routes/{id}`). Route ids: apex `a0119c35...`, www `ea4e3b75...`.

@@ -2,6 +2,8 @@ import { HttpError, json, now, uid, cleanSlug, logEvent, setting, bytesOf } from
 import { requireMember, requireAdmin, authMember } from './auth.js';
 import { cleanContent, requirePublishable, sniffImage, MAX_IMAGE } from './validate.js';
 import { renderSite, SITE_CSP, UNAVAILABLE_HTML } from './render.js';
+import { notifyEnquiry } from './mail.js';
+import { serveBundle, ASSET } from './bundle.js';
 import { generateCopy, generateImage } from './ai.js';
 import { getAccess, canUseBuilder, activate, suspend, resume, recordCancellation, deactivateNow, reinstate, runLifecycle } from './lifecycle.js';
 import { BUILDER_HTML } from './builder-page.js';
@@ -21,8 +23,8 @@ async function needBuilder(env, member) {
 const view = (s) => s && ({ id: s.id, slug: s.slug, status: s.status, version: s.version, updated: s.updated, published_at: s.published_at, draft: JSON.parse(s.draft_json || '{}'), url: null });
 
 // ---------- tenant sites: <slug>.bizboost-sa.online ----------
-async function tenant(env, req, url, slug) {
-  const s = await env.DB.prepare('SELECT id,member_id,status,published_html FROM bbs_sites WHERE slug=?').bind(slug).first();
+async function tenant(env, req, url, slug, ctx) {
+  const s = await env.DB.prepare('SELECT id,member_id,slug,status,published_html,published_json FROM bbs_sites WHERE slug=?').bind(slug).first();
   const live = s && s.status === 'published' && s.published_html;
   if (url.pathname === '/robots.txt') return new Response('User-agent: *\n' + (live ? 'Allow: /\n' : 'Disallow: /\n'), { headers: { 'content-type': 'text/plain' } });
   if (url.pathname.startsWith('/_bb/img/') && req.method === 'GET') {
@@ -42,6 +44,7 @@ async function tenant(env, req, url, slug) {
     const clip = (k, n) => String(f.get(k) || '').slice(0, n);
     if (!clip('name', 80) || !clip('contact', 120) || !clip('message', 1000)) return html(400, 'Please fill in all fields.');
     await env.DB.prepare('INSERT INTO bbs_enquiries (site_id,at,name,contact,message,consent) VALUES (?,?,?,?,?,1)').bind(s.id, now(), clip('name', 80), clip('contact', 120), clip('message', 1000)).run();
+    if (env.RESEND_API_KEY) { const job = notifyEnquiry(env, s, { name: clip('name', 80), contact: clip('contact', 120), message: clip('message', 1000) }); if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job; }
     return html(200, '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:system-ui;text-align:center;padding:15vh 20px"><h1>Thank you</h1><p>Your message was sent. The business will contact you.</p><p><a href="/">Back</a></p>', { 'content-security-policy': SITE_CSP });
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
@@ -188,7 +191,8 @@ export default {
     const url = new URL(req.url); const host = url.hostname.toLowerCase(); const base = BASE(env);
     try {
       const m = host.endsWith('.' + base) ? host.slice(0, -(base.length + 1)) : null;
-      if (m && /^[a-z0-9-]{3,40}$/.test(m) && m !== 'www') return await tenant(env, req, url, m);
+      if (m && /^[a-z0-9-]{3,40}$/.test(m) && m !== 'www') return await tenant(env, req, url, m, ctx);
+      if (url.pathname === ASSET && req.method === 'GET') return await serveBundle(env, req);
       if (url.pathname.startsWith('/api/sites/')) {
         if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.get('origin') && new URL(req.headers.get('origin')).hostname !== host) throw new HttpError(403, 'Cross-site request blocked.');
         return await api(env, req, url);

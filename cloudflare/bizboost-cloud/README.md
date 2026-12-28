@@ -30,11 +30,10 @@ Ask the cron to retry: POST /api/bizboost/newsletter/tick (team login) or wait f
   bundle with the "Upload an issue" block (fails safe to the original file). Remove the route to undo.
 - Tests: `node test/games.test.mjs`, `SAMPLE_HTML=<file> node test/upload.test.mjs`.
 
-## Pending live upload (patches 004, 005, 006)
-004 contacts/listings sync, 005 Studio (`/studio`, `/api/bizboost/studio/*`), 006 floating "Design AI" button on every admin screen
-(image, write text, link to Studio). Apply in order to the live script (`applyPatch`), PUT `bizboost-cloud` with bindings kept, then
-`curl -I https://bizboost-sa.online/assets/main-Dk_NGOs8.js` should show `x-bb-widget: design-ai`.
-Patch 003 must already be live (it is). Run `node test/*.test.mjs` first.
+## Contacts sync, Studio, Design AI and prompt help (patches 004-007)
+004 contacts/listings sync (real on every cron tick; names starting "ZZ" are skipped), 005 Studio (`/studio`,
+`/api/bizboost/studio/*`), 006 floating "Design AI" button, 007 "Improve my prompt" and "What can I ask?"
+(`POST /api/bizboost/studio/improve`, team only). All are live. Run `for t in test/*.test.mjs; do node $t; done` first.
 
 ## Manual deploy (if Worker uploads from the assistant stay blocked)
 1. Cloudflare dashboard > Workers & Pages > `bizboost-cloud` > Edit code (or `wrangler`), copy the whole current script to a file `live.js` and keep it as the backup.

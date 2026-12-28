@@ -5,6 +5,7 @@ function csKey(s) { return String(s || "").toLowerCase().replace(/[™®©]/g, "
 function csEmail(s) { return String(s || "").trim().toLowerCase(); }
 function csIsTest(r) {
   const t = [r.name, r.company, r.email].join(" ");
+  if (/^\s*zz\b/i.test(String(r.company || r.name || ""))) return true;
   if (r.sample === 1 || r.sample === true || r.demo === 1 || r.demo === true) return true;
   if (/\b(test|demo|e2e|offline|delete me)\b/i.test(t)) return true;
   return /@example\.com$|\.local$|@no-email/i.test(csEmail(r.email));

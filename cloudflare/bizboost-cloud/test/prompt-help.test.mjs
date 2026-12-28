@@ -1,0 +1,28 @@
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { applyPatch as p7 } from '../patches/007-prompt-help.mjs';
+const FN = 'var index_default = {\n  async fetch(req, env2, exec) {';
+const CALL = '      { const stRes = await studioRoute(env2, req, p, ctx, body); if (stRes) return stRes; }\n';
+const src = 'const DESIGN_WIDGET = "old";\n' + FN + '\n    const ctx = req.ctx, body = req.body, p = req.p;\n' + CALL + '  }\n};\n';
+const { out, report } = p7(src);
+assert.equal(report[0], 'prompt help: patched');
+assert.ok(p7(out).report[0].includes('already') && !out.includes('= "old"'));
+class HttpError extends Error { constructor(s, m) { super(m); this.status = s; } }
+const make = new Function('HttpError', 'json2', 'studioRoute', 'ST_PAGE', 'Response', out + '\nreturn { w: index_default, widget: DESIGN_WIDGET, studio: PH_STUDIO };');
+const R = class { constructor(b) { this.body = b; } };
+const m = make(HttpError, (s, o) => ({ status: s, body: o }), async () => null, '<body></body>', R);
+new Function(m.widget); new Function(m.studio);
+const env = { AI: { run: async () => ({ response: '"A clearer request"' }) } };
+const call = (role, prompt) => m.w.fetch({ method: 'POST', p: '/api/bizboost/studio/improve', ctx: { auth: role && { role } }, body: { prompt } }, env);
+assert.equal((await call('team', 'flyer')).body.text, 'A clearer request');
+await assert.rejects(() => call('member', 'flyer'), /Team members only/);
+await assert.rejects(() => call(null, 'flyer'), /Team members only/);
+await assert.rejects(() => call('admin', '  '), /rough idea/);
+const page = await m.w.fetch({ method: 'GET', p: '/studio', ctx: {}, body: {} }, env);
+assert.ok(page.body.includes('Improve my prompt'));
+const real = readFileSync(new URL('../src/studio-page.html', import.meta.url), 'utf8');
+const full = await make(HttpError, null, async () => null, real, R).w.fetch({ method: 'GET', p: '/studio', ctx: {}, body: {} }, env);
+const scripts = [...full.body.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => x[1]);
+assert.equal(scripts.length, 2);
+scripts.forEach((x) => new Function(x));
+console.log('prompt help test ok');

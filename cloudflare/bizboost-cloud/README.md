@@ -35,6 +35,9 @@ Ask the cron to retry: POST /api/bizboost/newsletter/tick (team login) or wait f
 `/api/bizboost/studio/*`), 006 floating "Design AI" button, 007 "Improve my prompt" and "What can I ask?"
 (`POST /api/bizboost/studio/improve`, team only). All are live. Run `for t in test/*.test.mjs; do node $t; done` first.
 
+008: Studio is also served at `bizboost-sa.online/studio` (zone routes `bizboost-sa.online/studio*` and
+`www.bizboost-sa.online/studio*` -> `bizboost-cloud`) and reuses the admin sign-in there.
+
 ## Manual deploy (if Worker uploads from the assistant stay blocked)
 1. Cloudflare dashboard > Workers & Pages > `bizboost-cloud` > Edit code (or `wrangler`), copy the whole current script to a file `live.js` and keep it as the backup.
 2. `node patches/apply-all.mjs live.js patched.js` (prints which patches applied; stops if an anchor is missing).

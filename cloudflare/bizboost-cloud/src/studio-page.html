@@ -14,7 +14,7 @@ body.t-layers #side,body.t-props #props{display:block;width:100%}body.t-layers #
 @media(min-width:900px){#side,#props{display:block!important;width:250px!important}#mid{display:flex!important}#tabs{display:none}}
 #login{margin:auto;max-width:320px;padding:20px}
 </style></head><body>
-<div id="login" style="display:none"><h2>BizBoost Studio</h2><p>Team sign-in</p><input id="em" placeholder="Email" autocomplete="username"><div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><div class="row"><button id="go">Sign in</button></div><p id="lerr" style="color:#f99"></p></div>
+<div id="login" style="display:none"><h2>BizBoost Studio</h2><p>Team sign-in</p><input id="em" placeholder="Email" autocomplete="username"><div class="row"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"></div><div class="row"><button id="go">Sign in</button></div><p id="lerr" style="color:#f99"></p><p>Already signed in to Admin? <a href="https://bizboost-sa.online/studio" style="color:#cdb6ff">Open Studio without a password</a></p></div>
 <div id="app" style="display:none;flex:1;flex-direction:column;min-height:0">
 <div id="bar"><b>Studio</b><input id="dname" value="Untitled" style="width:130px"><select id="docs" style="width:130px"></select>
 <button class="g" id="tpl">Current edition</button><button class="g" id="open">Open file</button><button id="save">Save</button><button class="g" id="exp">Export HTML</button><button class="g" id="undo">Undo</button></div>
@@ -32,13 +32,14 @@ body.t-layers #side,body.t-props #props{display:block;width:100%}body.t-layers #
 <div class="row"><button class="g" id="addsec">Add section after</button><button class="g" id="swap">Replace image</button></div></div></div></div>
 <input type="file" id="f" style="display:none">
 <script>
-const API=location.origin;let tok=localStorage.getItem('bbstudio'),docId='',sel=null,hist=[];
+const API=location.hostname.endsWith('bizboost-sa.online')?'https://api.bizboost-ai.online':location.origin;function adminTok(){try{return JSON.parse(localStorage.getItem('pocketbase_auth')).token||''}catch(e){return ''}}
+let tok=localStorage.getItem('bbstudio')||adminTok(),docId='',sel=null,hist=[];
 const $=id=>document.getElementById(id),fr=$('frame');
 async function api(p,m,b){const r=await fetch(API+'/api/bizboost/studio/'+p,{method:m||'GET',headers:{'content-type':'application/json',authorization:tok},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||j.error||r.status);return j}
 function log(t,me){const d=document.createElement('div');d.textContent=(me?'You: ':'AI: ')+t;$('log').appendChild(d);$('log').scrollTop=1e6}
 async function login(){try{const r=await fetch(API+'/api/collections/members/auth-with-password',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({identity:$('em').value,password:$('pw').value})});const j=await r.json();if(!r.ok)throw new Error(j.message);tok=j.token;localStorage.setItem('bbstudio',tok);start()}catch(e){$('lerr').textContent=e.message}}
 $('go').onclick=login;
-async function start(){try{await api('docs');}catch(e){tok=null;localStorage.removeItem('bbstudio');$('login').style.display='block';$('app').style.display='none';return}
+async function start(){try{await api('docs');}catch(e){localStorage.removeItem('bbstudio');const a=adminTok();if(a&&a!==tok){tok=a;return start()}if(tok&&$('em').value)$('lerr').textContent=e.message;tok='';$('login').style.display='block';$('app').style.display='none';return}
 $('login').style.display='none';$('app').style.display='flex';setDoc('<!doctype html><html><body style="font-family:system-ui;padding:16px"><h1>New page</h1><p>Open a file, load the current edition, or ask the AI to build something.</p></body></html>');refresh()}
 async function refresh(){const d=await api('docs');$('docs').innerHTML='<option value="">Saved…</option>'+d.items.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');const k=await api('knowledge');$('klist').innerHTML=k.items.map(x=>'<div class="layer" data-k="'+x.id+'">'+x.title+' ✕</div>').join('')}
 $('klist').onclick=async e=>{const k=e.target.dataset.k;if(k){await api('knowledge','DELETE',{id:k});refresh()}};

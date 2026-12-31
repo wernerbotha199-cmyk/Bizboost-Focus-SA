@@ -15,7 +15,7 @@ const ROUTE = `      const wk = /^\\/weekly\\/([a-z0-9-]{1,60})$/.exec(p);
 
 // Anchor inside the site bundle: the start of the newsletter view's render.
 export const BUNDLE_FROM = 'return e.jsxs("div",{className:"bbnl",children:[e.jsxs("div",{className:"nl-wrap",children:[s,e.jsxs("header"';
-export const BUNDLE_ADD = 'if(typeof a.page_url==="string"&&/^\\/weekly\\/[a-z0-9-]+$/.test(a.page_url))return e.jsxs("div",{className:"bbnl",children:[s,e.jsx("iframe",{src:a.page_url,title:t.title,style:{display:"block",width:"100%",maxWidth:800,height:"80vh",margin:"0 auto",border:0},onLoad:ev=>{const f=ev.target;try{const b=f.contentDocument.body,fit=()=>{f.style.height=b.scrollHeight+"px"};fit();new ResizeObserver(fit).observe(b)}catch(_){}}})]});';
+export const BUNDLE_ADD = 'if(typeof a.page_url==="string"&&/^\\/weekly\\/[a-z0-9-]+$/.test(a.page_url))return e.jsxs("div",{className:"bbnl",style:{background:"rgba(0,0,0,.2)"},children:[s,e.jsx("iframe",{src:a.page_url,title:t.title,style:{display:"block",width:"100%",maxWidth:800,height:"80vh",margin:"0 auto",border:0},onLoad:ev=>{const f=ev.target;try{const b=f.contentDocument.body,fit=()=>{f.style.height=b.scrollHeight+"px"};fit();new ResizeObserver(fit).observe(b)}catch(_){}}})]});';
 
 const ASSET_ANCHOR = '  headers["cache-control"] = "no-cache";\n  return new Response(out, { headers });';
 const ASSET_STEP = `  const ipFrom = ${JSON.stringify(BUNDLE_FROM)};

@@ -47,3 +47,6 @@ Ask the cron to retry: POST /api/bizboost/newsletter/tick (team login) or wait f
 3. Paste `patched.js` back (or `wrangler deploy`), keeping bindings (AI, DB, REALTIME) and the cron.
 4. Check: `/api/health` is 200; `https://bizboost-sa.online/assets/main-Dk_NGOs8.js` has header `x-bb-widget: design-ai`; `https://api.bizboost-ai.online/studio` loads; unsigned POST `/api/bizboost/contacts-sync` gives 403.
 5. Rollback: paste `live.js` back.
+
+010: a newsletter edition with `data.page_url = "/weekly/<slug>"` shows that custom page (D1 `_nl_pages`) in place of
+the template (zone routes `bizboost-sa.online/weekly/*` and `www.` -> `bizboost-cloud`). First use: New Year Edition 2027.

@@ -1,13 +1,15 @@
 # The Weekly Boost: weekly template
 
 Approved by Christo on 2026-12-31 as the template for every weekly build. Milestone: the live New Year Edition 2027
-(`../editions/new-year-2027.json` builds `../new-year-2027.html` byte for byte). D1 time-travel bookmark of that state:
+(`../editions/new-year-2027.json` builds the current live page, `../new-year-2027.html`). D1 time-travel bookmark of that state:
 `00000b20-00000002-00005152-3dca5a2a185c4faa41fe0fedfbc699c9`.
 
 ## Rules
 - Four interactive games every edition: crossword, word search, sudoku and a fourth (quiz).
 - Every client gets Cammy (the purple-jacket chameleon, `cammy.webp`) with a new clever line.
 - The radio player stays. Keep the music credit in the footer.
+- Share the direct link `/weekly/<slug>`. The page carries the BizBoost favicon, description, share preview and
+  links to the site and its services (set `title` and `description` in the edition file).
 - Show a preview page first. Publish live only after Christo approves it.
 
 ## A new week

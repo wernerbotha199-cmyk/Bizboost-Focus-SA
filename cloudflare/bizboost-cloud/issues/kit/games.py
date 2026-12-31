@@ -26,8 +26,8 @@ def sudoku(seed,clues=40):
     return ''.join(map(str,p)),''.join(map(str,sol))
 # ---- crossword ----
 CLUES={'INVOICE':'The bill you send after a job','REFERRAL':'A new customer sent by a happy one','CLIENT':'Someone who pays for your service','PROFIT':'What is left after costs','QUOTE':'A price given before work starts','BRAND':'Your name, look and reputation','SALES':'Turning interest into income','SOLAR':'Power from the sun','NETWORK':'Your circle of useful contacts','RAND':'South Africa’s money','LEAD':'A possible new customer'}
-def place(seed):
-    rnd=random.Random(seed); words=list(CLUES); rnd.shuffle(words); words.sort(key=len,reverse=True)
+def place(seed,clues,retry=False):
+    rnd=random.Random(seed); words=list(clues); rnd.shuffle(words); words.sort(key=len,reverse=True)
     g={}; placed=[]
     def ok(w,r,c,d):
         dr,dc=(0,1) if d=='a' else (1,0); x=0
@@ -44,7 +44,8 @@ def place(seed):
         for p,ch in zip(cells,w): g[p]=ch
         placed.append((w,r,c,d,set(cells)))
     add(words[0],0,0,'a')
-    for w in words[1:]:
+    queue=words[1:]; left=[]
+    for w in queue:
         opts=[]
         for (pr,pc),ch in list(g.items()):
             for i,x in enumerate(w):
@@ -55,14 +56,20 @@ def place(seed):
                             rs=[p[0] for p in g]+[r,r+(len(w)-1 if d=='d' else 0)]; cs=[p[1] for p in g]+[c,c+(len(w)-1 if d=='a' else 0)]
                             h,wd=max(rs)-min(rs)+1,max(cs)-min(cs)+1
                             if wd<=11 and h<=13: opts.append((h*wd,rnd.random(),r,c,d))
-        if opts: _,_,r,c,d=min(opts); add(w,r,c,d)
+        if opts:
+            _,_,r,c,d=rnd.choice(opts) if retry else min(opts); add(w,r,c,d)
+            if retry and left: queue.extend(left); left.clear()  # a new word may open a crossing
+        else: left.append(w)
     return placed,g
-def crossword():
-    best=max((place(s) for s in range(600)),key=lambda t:(len(t[0]),-len(t[1])))
+def crossword(clues=None):
+    clues=clues or CLUES
+    best=max((place(s,clues) for s in range(600)),key=lambda t:(len(t[0]),-len(t[1])))
+    if len(best[0])<len(clues):  # second attempt only when needed, so earlier editions keep their layout
+        best=max((place(s,clues,True) for s in range(4000)),key=lambda t:(len(t[0]),-len(t[1])))
     placed,g=best; r0=min(p[0] for p in g); c0=min(p[1] for p in g)
     starts=sorted({(r-r0,c-c0) for _,r,c,_,_ in placed})
     num={p:i+1 for i,p in enumerate(starts)}
-    words=[{'w':w,'r':r-r0,'c':c-c0,'d':d,'n':num[(r-r0,c-c0)],'clue':CLUES[w]} for w,r,c,d,_ in placed]
+    words=[{'w':w,'r':r-r0,'c':c-c0,'d':d,'n':num[(r-r0,c-c0)],'clue':clues[w]} for w,r,c,d,_ in placed]
     H=max(p[0] for p in g)-r0+1; W=max(p[1] for p in g)-c0+1
     grid=[[g.get((r+r0,c+c0),'') for c in range(W)] for r in range(H)]
     # every run of 2+ letters must be a listed word
@@ -78,3 +85,31 @@ def crossword():
                     j=k
                 else: j+=1
     return {'grid':grid,'words':sorted(words,key=lambda x:(x['d'],x['n']))}
+
+# ---- word search ----
+def positions(grid,word):
+    """(row, col, direction) of every across/down occurrence, 1-based."""
+    out=[]
+    for d,lines in (('a',grid),('d',[''.join(z) for z in zip(*grid)])):
+        for i,line in enumerate(lines):
+            j=line.find(word)
+            while j>=0:
+                out.append((i+1,j+1,d) if d=='a' else (j+1,i+1,d)); j=line.find(word,j+1)
+    return out
+def wordsearch(words,seed,size=10):
+    rnd=random.Random(seed)
+    for _ in range(500):
+        g=[['']*size for _ in range(size)]; good=True
+        for w in sorted(words,key=len,reverse=True):
+            opts=[]
+            for d in 'ad':
+                for r in range(size if d=='a' else size-len(w)+1):
+                    for c in range(size-len(w)+1 if d=='a' else size):
+                        cells=[(r+(i if d=='d' else 0),c+(i if d=='a' else 0)) for i in range(len(w))]
+                        if all(g[a][b] in ('',ch) for (a,b),ch in zip(cells,w)): opts.append(cells)
+            if not opts: good=False; break
+            for (a,b),ch in zip(rnd.choice(opts),w): g[a][b]=ch
+        if not good: continue
+        grid=[''.join(x or rnd.choice('ABCDEFGHIJKLMNOPQRSTUVWXYZ') for x in row) for row in g]
+        if all(len(positions(grid,w))==1 for w in words): return grid
+    raise ValueError('could not fit the words in a %dx%d grid'%(size,size))

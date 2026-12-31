@@ -1,0 +1,21 @@
+<!doctype html><html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{css}</style></head><body><main>
+<header>{header}</header>
+<div id="radio" data-src="/api/bizboost/newsletter/img/{AUDIO}"><button type="button" id="radio-btn">▶</button><div class="rt"><b>{radio_name}</b><span id="radio-msg">{radio_msg}</span></div><div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+{cover}<p class="cap">{caption}</p>
+<section class="welcome">{welcome}</section>
+<blockquote>{quote}</blockquote>
+<h2>IN THIS EDITION</h2>{toc}
+{editorial}
+<h2>BUSINESS SPOTLIGHTS (1–{count})</h2>{cards}
+<h2>{games_title} GAMES &amp; READER ACTIVITIES</h2><p>{games_intro}</p>
+<h3>1. Business Crossword</h3><p>Type a letter in each square. Tap a square twice to switch between across and down.</p><table class="cw" id="cw"></table><div class="clues"><div><b>Across</b><ol id="cw-a"></ol></div><div><b>Down</b><ol id="cw-d"></ol></div></div><p class="bar"><button type="button" class="btn" id="cw-check">Check</button><button type="button" class="btn alt" id="cw-clear">Clear</button></p><p class="msg" id="cw-msg" role="status"></p>
+<h3>2. {ws_title}</h3><p>Find these <b>{ws_count} hidden words</b> running across or down.</p><p class="words" id="ws-list"></p><table class="ws" id="ws"></table><p class="msg" id="ws-msg" role="status"></p><p class="bar"><button type="button" class="btn alt" id="ws-clear">Start again</button></p>
+<h3>3. Sudoku</h3><p>Fill every row, column and 3 × 3 block with the numbers 1 to 9.</p><table class="su" id="su"></table><p class="bar"><button type="button" class="btn" id="su-check">Check</button><button type="button" class="btn alt" id="su-clear">Clear</button></p><p class="msg" id="su-msg" role="status"></p>
+<h3>4. {quiz_title}</h3><p>Tap your answer.</p><div id="quiz"></div><p class="msg" id="qz-msg" role="status"></p><p class="bar"><button type="button" class="btn alt" id="qz-clear">Start again</button></p>
+<h3>5. Brain Teaser, Riddle &amp; Entrepreneur Challenge</h3>{extras}
+<h2>ANSWER KEY</h2>{key}
+<section class="end">{closing}</section>
+<footer>{footer}{credit}</footer></main><script>window.BBGAMES={data};
+{js}
+{radio}
+{cammy}</script></body></html>

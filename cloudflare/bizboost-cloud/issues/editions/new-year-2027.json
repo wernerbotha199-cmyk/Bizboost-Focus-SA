@@ -1,0 +1,275 @@
+{
+ "slug": "new-year-2027",
+ "image_key": "bb-ny2027",
+ "title": "The Weekly Boost – New Year Edition 2027",
+ "header_html": "<p class=\"kick\">BIZBOOST FOCUS SA • ADVERTISE • CONNECT • GROW</p><h1>The Weekly Boost</h1><p>New Year Edition 2027 • South African Small Business &amp; Lifestyle Publication</p>",
+ "radio_message": "Tap to play our New Year track",
+ "radio_name": "BizBoost New Year Radio",
+ "cover_caption": "Stepping into 2027 with fresh vision, local collaboration, and practical momentum.",
+ "cover_alt": "Happy New Year 2027 – The Weekly Boost cover",
+ "welcome_html": "<h3>Editor’s Welcome: Stepping Into 2027 With Clarity</h3><p>Welcome to the completely refreshed <b>New Year Edition 2027</b> of <i>The Weekly Boost</i>. As South African entrepreneurs leave the busy December sprint behind, January offers a rare chance to reset systems, tighten follow-up habits, and build stronger local referral networks.</p><p>In this edition, you will find {count_word} distinct business spotlights paired with their supplied 2027 visuals, practical growth advice for small enterprises, and a brand-new set of reader games and challenges — with a separate answer key at the back so you can test yourself first.</p>",
+ "quote": "“Consistency beats intensity when building a local brand — show up where your buyers already look, and make saying yes effortless.”",
+ "editorial_html": "<h2>2027 EDITORIAL BRIEF: TURNING LOCAL TRUST INTO REPEAT REVENUE</h2><p>Winning new customers in 2027 starts with protecting the relationships you already have. Three disciplined habits help small businesses build momentum without overspending:</p>\n<ul><li><b>Protect two weekly admin blocks:</b> Set aside one hour for following up on open quotes and another for keeping invoices, records, and contact details accurate.</li><li><b>Send a 30-day check-in:</b> A brief message after completing a job confirms satisfaction and naturally invites referrals without sounding pushy.</li><li><b>Build complementary partnerships:</b> Connect with nearby trades and service providers who serve the same homeowners, landlords, or business managers.</li></ul>",
+ "games_intro": "Take a short break and try this edition’s brand-new puzzles. Turn to the final section for the verified answer key!",
+ "games_title": "NEW YEAR 2027",
+ "wordsearch_title": "2027 Business Word Search",
+ "quiz_title": "South African General-Knowledge Quiz",
+ "extras_html": "<ul><li><b>Brain Teaser:</b> A service business sends 12 quotes on Monday, and 25% convert into bookings by Friday. How many new clients signed up?</li><li><b>Riddle:</b> I have no voice, yet I bring you referrals. I have no feet, yet I travel across town whenever your service is sharp. What am I?</li><li><b>Entrepreneur Challenge:</b> Message three past customers this week with one genuinely helpful tip — no hard sell.</li><li><b>Reader Participation:</b> Send your #1 business goal for 2027 to BizBoost Focus SA on WhatsApp (<b><a href=\"https://wa.me/27694714574\" target=\"_blank\" rel=\"noopener\">069 471 4574</a></b>).</li></ul>",
+ "closing_html": "<h2>Happy New Year 2027 From BizBoost Focus SA</h2><p>Thank you for reading, sharing, and supporting South African small businesses. May 2027 bring steady demand, trusted connections, and measurable growth.</p><p><b>Friday Feature Advertising: R50</b></p><p>Website: <a href=\"https://bizboost-sa.online\" target=\"_top\">https://bizboost-sa.online</a> | WhatsApp: <a href=\"https://wa.me/27694714574\" target=\"_blank\" rel=\"noopener\">069 471 4574</a></p>",
+ "footer": "BizBoost Focus SA • The Weekly Boost – New Year Edition 2027",
+ "music_credit_html": "<br>Music: “Enter the Party” by Kevin MacLeod (<a href=\"https://incompetech.com\" target=\"_blank\" rel=\"noopener\">incompetech.com</a>), shortened, licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noopener\">CC BY 4.0</a>",
+ "audio_id": "88520c77d3555d05b628dfbd1a76d257",
+ "cover_image": {
+  "id": "f4ac88860f7c56e3b5a1ecdea8b18904",
+  "w": 895,
+  "h": 1120
+ },
+ "clients": [
+  {
+   "category": "ADMIN &amp; DIGITAL SYSTEMS",
+   "title": "Silver Connect SA — Reclaim Your Week From Admin Overload",
+   "alt": "Silver Connect SA creative",
+   "body_html": "Busy founders lose valuable hours to paperwork, scattered files, and manual spreadsheets. <b>Silver Connect SA</b> provides dependable administrative support, document preparation, data capture, spreadsheet setup, and records organisation so your operations stay structured and client-ready.",
+   "call_to_action": "Reach out via the contact details shown on the Silver Connect SA creative above to streamline your 2027 admin.",
+   "cammy": "Drowning in paperwork? Silver Connect throws you a lifebuoy, neatly filed!",
+   "image": {
+    "id": "5cbf508569aa5726b4d48201c7f6a325",
+    "w": 1000,
+    "h": 1000
+   }
+  },
+  {
+   "category": "PROPERTY MAINTENANCE",
+   "title": "Mays — From Tired Facades to Turnkey Confidence",
+   "alt": "Mays property maintenance creative",
+   "body_html": "Well-maintained properties hold their value and attract better tenants. <b>Mays</b> delivers practical property maintenance, handyman services, painting, waterproofing, high-pressure cleaning, carpentry, and garden services across homes and rental portfolios.",
+   "call_to_action": "Contact Morney using the details on the Mays creative to schedule your next property refresh.",
+   "cammy": "Peeling paint? Don’t blink, Morney from Mays is on it!",
+   "image": {
+    "id": "df39fc01370953f598eb127e58bd4dd2",
+    "w": 864,
+    "h": 1152
+   }
+  },
+  {
+   "category": "CLEAN ENERGY (WESTERN CAPE ONLY)",
+   "title": "SolvSolar — Energy Independence Built for the Cape",
+   "alt": "SolvSolar creative",
+   "body_html": "Serving the <b>Western Cape only</b>, SolvSolar provides solar energy solutions designed to help households and businesses plan for reliable backup power and long-term energy resilience.",
+   "call_to_action": "Request a Western Cape consultation using the contact details on the SolvSolar creative above.",
+   "cammy": "Catch those Cape rays! SolvSolar turns sunshine into peace of mind.",
+   "image": {
+    "id": "95e27122951753f5bf4c7356cb71799d",
+    "w": 864,
+    "h": 1152
+   }
+  },
+  {
+   "category": "BULK FUEL FACILITATION",
+   "title": "Lelibafana Distribution — Keep Operations Moving Without Bottlenecks",
+   "alt": "Lelibafana Distribution creative",
+   "body_html": "Active sites, fleets, and transport operations depend on steady fuel planning. <b>Lelibafana Distribution</b> facilitates bulk diesel supply, including <b>10ppm and 50ppm diesel</b>, matched to your required volumes and schedules.",
+   "call_to_action": "Confirm current supply availability and quotation requirements using the details on the Lelibafana Distribution creative.",
+   "cammy": "Running on empty? Lelibafana keeps your wheels rolling.",
+   "image": {
+    "id": "a573b2637f4f520bb3254020cbbc26f7",
+    "w": 1000,
+    "h": 1000
+   }
+  },
+  {
+   "category": "HOSPITALITY &amp; WINE PRESERVATION",
+   "title": "The Winesispensers — Protect Every Glass After the Cork Is Pulled",
+   "alt": "The Winesispensers creative",
+   "body_html": "Once a bottle is opened, oxidation begins quickly. <b>The Winesispensers</b> offers wine preservation solutions tailored for restaurants, wine farms, tasting rooms, and hospitality venues focused on maintaining aroma and quality after opening.",
+   "call_to_action": "Explore preservation options via the contact details shown on the creative above.",
+   "cammy": "Don’t cry over spoilt wine. Save it for round two!",
+   "image": {
+    "id": "c651081a0e1850909a9f2dfb676d3534",
+    "w": 1000,
+    "h": 1000
+   }
+  },
+  {
+   "category": "RECRUITMENT CONNECTIONS",
+   "title": "MJ ProStaff Recruitment — Smarter Hiring Connections From Gauteng",
+   "alt": "MJ ProStaff Recruitment creative",
+   "body_html": "Based in <b>Germiston, Gauteng</b>, <b>MJ ProStaff Recruitment</b> builds recruitment connections between employers and potential candidates. <b>Candidate registration is free</b>, making it easy for jobseekers and hiring teams to connect.",
+   "call_to_action": "Employers and candidates can get in touch directly using the details on the MJ ProStaff creative.",
+   "cammy": "Looking for the perfect match? No, not dating, hiring!",
+   "image": {
+    "id": "1e36c4e47b445fec8e3bd0dd1d20a0d3",
+    "w": 1000,
+    "h": 1000
+   }
+  },
+  {
+   "category": "PROPERTY &amp; HOME LOANS",
+   "title": "Lynies Real Estate — Clear Valuations &amp; Bond Guidance for 2027",
+   "alt": "Lynies Real Estate creative",
+   "body_html": "Thinking of buying, selling, or planning your next move in 2027? <b>Lynies Real Estate</b> provides property services and <b>free property estimated evaluations</b>, with home-loan assistance through <b>Cape Holdings – Home Loans</b> (reference: <b>Cape-Val</b>).",
+   "call_to_action": "Quote reference Cape-Val when reaching out via the details on the Lynies Real Estate creative.",
+   "cammy": "Thinking of selling? Find out what your castle is worth.",
+   "image": {
+    "id": "5ac1d5fa8a0c52cb9bdc268dd350bd74",
+    "w": 864,
+    "h": 1152
+   }
+  },
+  {
+   "category": "TECH &amp; ELECTRONICS REPAIR",
+   "title": "JNN Johannes Repair — Fast Diagnostics for Southern Suburbs Tech",
+   "alt": "JNN Johannes Repairs – Local Technology Repair Specialist",
+   "body_html": "Serving <b>Rondebosch, Claremont, and surrounding Southern Suburbs</b>, <b>JNN Johannes Repair</b> handles laptop and computer repairs, diagnostics, upgrades, software installations, printer services, and general electronics repairs.",
+   "call_to_action": "Book a diagnostic check before replacing hardware using the details on the JNN Johannes Repair creative.",
+   "cammy": "Laptop throwing a tantrum? Johannes speaks fluent computer.",
+   "image": {
+    "id": "d88c051afc515c8396304fc9bd07e552",
+    "w": 1000,
+    "h": 1250
+   }
+  },
+  {
+   "category": "SITE &amp; RUBBLE CLEARING (NEWSLETTER-ONLY)",
+   "title": "NexusClear Rubble Removal — From Chaos to Clarity",
+   "alt": "NexusClear Rubble Removal – Site Solutions",
+   "body_html": "<b>FROM CHAOS TO CLARITY.</b> Featured under our existing newsletter-only arrangement, <b>NexusClear Rubble Removal</b> serves homeowners, builders, contractors, property investors, property managers, businesses, and landowners with rubble removal and related property-clearing topics — including garden refuse removal, site clearing, equipment hire, tree felling, and property clearing.",
+   "call_to_action": "Contact NexusClear directly using the details on the creative above to confirm availability and project requirements.",
+   "cammy": "Rubble trouble? NexusClear makes the mess disappear!",
+   "image": {
+    "id": "09960718b6285bdaae0dff689abc0f27",
+    "w": 832,
+    "h": 1247
+   }
+  },
+  {
+   "category": "PROJECTS &amp; MAINTENANCE",
+   "title": "Norseman — Helping Everyone, Big or Small",
+   "alt": "Norseman Projects and Maintenance creative",
+   "body_html": "With <b>34 years of excellence</b>, <b>Norseman Projects &amp; Maintenance</b> handles swimming pools, building repairs, painting, paving, handyman work and landscaping from Bellville, Cape Town.",
+   "call_to_action": "Contact Nathan Small on +27 76 861 1369 or visit www.norsemanprojects.co.za.",
+   "cammy": "34 years of fixing things? Now that’s what I call experience!",
+   "image": {
+    "id": "33e9e5e5b65b51a98ea7eb8a7f5c7c9e",
+    "w": 1000,
+    "h": 1000
+   }
+  },
+  {
+   "category": "IT, SOFTWARE &amp; DIGITAL SOLUTIONS",
+   "title": "SA-iLabs™ — Development, Infrastructure &amp; Repairs",
+   "alt": "SA-iLabs creative",
+   "body_html": "<b>SA-iLabs™</b> builds websites from <b>R599</b>, Android apps from <b>R2,999</b> and Windows software from <b>R5,999</b>, and handles networking, servers, IT support and board-level repairs in the Cape Town CBD. Call-out R50 includes the first 30 minutes, then R450 per hour. Domain registration and hosting are quoted separately.",
+   "call_to_action": "WhatsApp wa.me/sailabs or call 065 240 0266.",
+   "cammy": "My tech wizards! Websites, apps and repairs, all in one lab.",
+   "image": {
+    "id": "51e02274a86d5c139dd09967d9b207f2",
+    "w": 1000,
+    "h": 1250
+   }
+  }
+ ],
+ "contents": [
+  [
+   "{Count_word} Business Spotlights",
+   "Silver Connect SA, Mays, SolvSolar, Lelibafana Distribution, The Winesispensers, MJ ProStaff Recruitment, Lynies Real Estate, JNN Johannes Repair, NexusClear Rubble Removal, Norseman Projects &amp; Maintenance, and SA-iLabs."
+  ],
+  [
+   "2027 Editorial Brief",
+   "Practical customer-retention habits, productivity routines, and small-business marketing priorities for South African operators."
+  ],
+  [
+   "Games &amp; Challenges",
+   "Four games to play on screen: crossword, word search, sudoku and South African quiz, plus a brain teaser, riddle, entrepreneur challenge, and reader prompt."
+  ],
+  [
+   "Answer Key &amp; Closing",
+   "Complete solutions for every puzzle, New Year message, and Friday Feature advertising details (R50)."
+  ]
+ ],
+ "crossword": {
+  "INVOICE": "The bill you send after a job",
+  "REFERRAL": "A new customer sent by a happy one",
+  "CLIENT": "Someone who pays for your service",
+  "PROFIT": "What is left after costs",
+  "QUOTE": "A price given before work starts",
+  "BRAND": "Your name, look and reputation",
+  "SALES": "Turning interest into income",
+  "SOLAR": "Power from the sun",
+  "NETWORK": "Your circle of useful contacts",
+  "RAND": "South Africa’s money",
+  "LEAD": "A possible new customer"
+ },
+ "wordsearch": {
+  "grid": [
+   "GROWTHDOCA",
+   "WLNWFNFMSV",
+   "FBJKXVCWOX",
+   "LRKCJWJPLS",
+   "HAFCLIENAV",
+   "ZNLMHNQNRA",
+   "FDQMZLVDGL",
+   "REPAIRBLRU",
+   "JSDJPNUCFE",
+   "JUCLIENTSP"
+  ],
+  "words": [
+   "GROWTH",
+   "BRAND",
+   "CLIENT",
+   "SOLAR",
+   "REPAIR",
+   "VALUE"
+  ]
+ },
+ "sudoku_seed": 2027,
+ "quiz": [
+  [
+   "Which South African city is home to Table Mountain and Lion’s Head?",
+   [
+    "Durban",
+    "Cape Town",
+    "Gqeberha"
+   ],
+   1
+  ],
+  [
+   "What is the three-letter currency code for the South African rand?",
+   [
+    "ZAR",
+    "SAR",
+    "RND"
+   ],
+   0
+  ],
+  [
+   "In which province is the industrial and commercial hub of Germiston located?",
+   [
+    "Limpopo",
+    "Free State",
+    "Gauteng"
+   ],
+   2
+  ],
+  [
+   "Which two oceans meet along the southern coastline of South Africa?",
+   [
+    "Atlantic and Pacific",
+    "Atlantic and Indian",
+    "Indian and Southern"
+   ],
+   1
+  ]
+ ],
+ "quiz_answers": "1. Cape Town | 2. ZAR | 3. Gauteng | 4. Atlantic Ocean and Indian Ocean",
+ "extra_answers": [
+  [
+   "Brain Teaser",
+   "3 clients (25% of 12 = 3)."
+  ],
+  [
+   "Riddle",
+   "Word-of-mouth (your reputation)."
+  ]
+ ]
+}

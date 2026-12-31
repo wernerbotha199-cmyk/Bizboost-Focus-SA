@@ -15,6 +15,9 @@ import games
 
 WORDS = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'.split()
 
+SERVICES = [('Find your community', '/communities'), ('Business directory', '/businesses'), ('List your business', '/join'),
+            ('Growth Partner programme', '/growth-partner'), ('Contact us', '/contact')]
+
 def text(p): return (KIT / p).read_text(encoding='utf-8')
 
 def table(h1, h2, rows):
@@ -61,9 +64,13 @@ def build(edition, images=None, out=None):
     key = table('Activity', 'Verified Solution', [('Crossword', '<b>Across:</b> ' + clue('a') + '<br><b>Down:</b> ' + clue('d')), ('Sudoku', 'Use the Check button under the puzzle.'),
                 ('SA Quiz', E['quiz_answers']), ('Word Search', ' • '.join(where))] + E['extra_answers'])
     cammy_img = base64.b64encode((KIT / 'cammy.webp').read_bytes()).decode()
+    site = 'https://bizboost-sa.online'
+    cover = picture('cover', E['cover_image'])
+    services = '<ul>' + ''.join(f'<li><a href="{site}{path}" target="_top">{label}</a></li>' for label, path in SERVICES) + '</ul>'
     slots = {
+        'description': html.escape(E['description']), 'url': f"{site}/weekly/{E['slug']}", 'share_image': f"{site}/api/bizboost/newsletter/img/{cover['id']}", 'services': services,
         'title': E['title'], 'css': text('style.css').replace('{CAM}', cammy_img), 'header': E['header_html'], 'AUDIO': E['audio_id'],
-        'radio_name': E['radio_name'], 'radio_msg': E['radio_message'], 'cover': img(picture('cover', E['cover_image']), E['cover_alt'], True),
+        'radio_name': E['radio_name'], 'radio_msg': E['radio_message'], 'cover': img(cover, E['cover_alt'], True),
         'caption': E['cover_caption'], 'welcome': word(E['welcome_html']), 'quote': E['quote'],
         'toc': table('Section', 'Featured Content', [(word(a), word(b)) for a, b in E['contents']]), 'editorial': E['editorial_html'],
         'count': str(n), 'cards': cards, 'games_title': E['games_title'], 'games_intro': E['games_intro'], 'ws_title': E['wordsearch_title'],
